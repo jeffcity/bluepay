@@ -149,6 +149,13 @@ tbody tr:hover { background: #fafcff; }
 .merchant-order-pager .fc-select { min-width: 86px; }
 .merchant-order-pager .fc-input { height: 32px; }
 
+.merchant-ledger-date { width: 177px; }
+.merchant-ledger-table table { min-width: 1580px; }
+.merchant-ledger-remark { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.merchant-ledger-empty { text-align: center; padding: 40px; color: var(--text-secondary); }
+.merchant-ledger-pager { flex-wrap: wrap; }
+.merchant-ledger-page { width: 56px; }
+
 /* Footer note */
 .foot-note { margin-top: 14px; padding: 10px 16px; background: #f6f8fa; border: 1px solid #e8ecf0; border-radius: var(--radius); font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
 .foot-note b { color: var(--text-body); font-weight: 600; }
@@ -454,19 +461,19 @@ const MERCHANT_PAYOUT_PREPAY = [
 ];
 const MERCHANT_COLLECT_ACCOUNT = {
   USDT: [
-    {idx:4,plat:'TRF202608170001',merch:'—',type:'资金划转入账',cur:'USDT',orig:'8500.000000',delta:'+10000.000000',after:'18500.000000',time:'2026/08/17 10:23:41',remark:'入账来源：远航商户（M00000001）划转给本商户'},
-    {idx:3,plat:'ORD-DEMO-0003',merch:'M-DEMO-0003',type:'代收',cur:'USDT',orig:'1000.000000',delta:'+500.000000',after:'1500.000000',time:'2026/08/16 09:30:18',remark:'代收订单入账'},
+    {idx:4,plat:'TRF202608170001',merch:'—',type:27,cur:'USDT',orig:'8500.000000',delta:'+10000.000000',after:'18500.000000',time:'2026/08/17 10:23:41',remark:'入账来源：远航商户（M00000001）划转给本商户'},
+    {idx:3,plat:'ORD-DEMO-0003',merch:'M-DEMO-0003',type:'代收',cur:'USDT',orig:'1000.000000',delta:'+500.000000',after:'1500.000000',time:'2026-08-16T01:30:18Z',remark:'商户代收成功增加金额500.000000，手续费：2.000000'},
     {idx:2,plat:'—',merch:'—',type:'后台调整',cur:'USDT',orig:'800.000000',delta:'+200.000000',after:'1000.000000',time:'2026/08/14 15:05:31',remark:'运营调整'},
   ],
   CNY: [
-    {idx:1,plat:'ORD-DEMO-CNY-0001',merch:'M-DEMO-CNY-0001',type:'代收',cur:'CNY',orig:'12000.00',delta:'+800.00',after:'12800.00',time:'2026/08/15 13:40:26',remark:'代收订单入账'},
+    {idx:1,plat:'ORD-DEMO-CNY-0001',merch:'M-DEMO-CNY-0001',type:'代收',cur:'CNY',orig:'12000.00',delta:'+800.00',after:'12800.00',time:'2026/08/15 13:40:26',fee:'0.00',remark:'代收订单入账'},
   ]
 };
 const MERCHANT_PAYOUT_ACCOUNT = {
   USDT: [
-    {idx:5,plat:'TRF202608180005',merch:'—',type:'资金划转转出',cur:'USDT',orig:'1000.000000',delta:'-100.000000',after:'900.000000',time:'2026/08/18 18:23:37',remark:'资金划转给：阿才商户（M00000129）'},
+    {idx:5,plat:'TRF202608180005',merch:'—',type:26,cur:'USDT',orig:'1000.000000',delta:'-100.000000',after:'900.000000',time:'2026/08/18 18:23:37',remark:'资金划转给：阿才商户（M00000129）'},
     {idx:4,plat:'TRF202608170001',merch:'—',type:'资金划转转出',cur:'USDT',orig:'16000.000000',delta:'-10000.000000',after:'6000.000000',time:'2026/08/17 10:23:41',remark:'资金划转给：北辰商户（M00000002）'},
-    {idx:3,plat:'PAY-DEMO-0003',merch:'P-DEMO-0003',type:'代付',cur:'USDT',orig:'4500.000000',delta:'-300.000000',after:'4200.000000',time:'2026/08/16 14:20:08',remark:'代付订单出账'},
+    {idx:3,plat:'PAY-DEMO-0003',merch:'P-DEMO-0003',type:'代付',cur:'USDT',orig:'4500.000000',delta:'-300.000000',after:'4200.000000',time:'2026/08/16 14:20:08',remark:'代付金额：298.000000 USDT；本账户手续费：2.000000 USDT；合计扣款：300.000000 USDT；订单总手续费：3.000000 USDT'},
     {idx:2,plat:'—',merch:'—',type:'后台调整',cur:'USDT',orig:'4300.000000',delta:'+200.000000',after:'4500.000000',time:'2026/08/14 09:45:20',remark:'运营调整'},
   ],
   CNY: [
@@ -730,10 +737,8 @@ function renderContent() {
     html += renderOrderPage(p);
   } else if(p.type==='merchant-payout-prepay') {
     html += renderMerchantPayoutPrepayPage();
-  } else if(p.type==='merchant-collect-account') {
-    html += renderMerchantCollectAccountPage();
-  } else if(p.type==='merchant-payout-account') {
-    html += renderMerchantPayoutAccountPage();
+  } else if(merchantAccountLedgers[p.type]) {
+    html += renderMerchantAccountLedger(merchantAccountLedgers[p.type]);
   } else if(p.type==='flow') {
     html += renderFlowPage(p);
   } else if(p.type==='daily') {
@@ -744,9 +749,16 @@ function renderContent() {
     html += renderMerchantMgmtPage(p);
   }
   $('contentArea').innerHTML = html;
+  const ledger = merchantAccountLedgers[p.type];
+  if (ledger) bindMerchantLedger(ledger);
   // bind tab clicks
   document.querySelectorAll('.curr-tab').forEach(t => {
-    t.addEventListener('click', () => { curCurrency=t.dataset.cur; renderContent(); toast(curCurrency+' 数据已刷新'); });
+    t.addEventListener('click', () => {
+      curCurrency = t.dataset.cur;
+      if (ledger) ledger.page = 1;
+      renderContent();
+      toast(curCurrency+' 数据已刷新');
+    });
   });
   document.getElementById('merchantOrderCurrency')?.addEventListener('change', (event) => {
     merchantOrderCurrency = event.target.value;
@@ -886,41 +898,228 @@ function renderMerchantPayoutPrepayPage() {
   <div class="pager"><span>共 ${MERCHANT_PAYOUT_PREPAY.length} 条</span><span class="pager-btn disabled">&lt;</span><span class="pager-btn active">1</span><span class="pager-btn disabled">&gt;</span><select class="fc-select"><option>10条/页</option></select><span>前往</span><input class="fc-input" value="1" style="width:48px"></div>`;
 }
 
-function renderMerchantCollectAccountPage() {
-  const cols = ['序号','平台订单号','商户订单号','币种','类型','账变前余额','变动金额','账变后余额','变动时间','备注'];
-  const filters = `<div class="filter-card">
-    <input class="fc-input" placeholder="平台订单号"><input class="fc-input" placeholder="商户订单号"><select class="fc-select"><option>全部状态</option></select>
-    <input class="fc-input" placeholder="变更起始时间" style="width:130px"><span class="fc-sep">至</span><input class="fc-input" placeholder="变更结束时间" style="width:130px">
-    <button class="btn btn-primary" onclick="toast('已搜索')">搜索</button><button class="btn" onclick="toast('已重置')">重置</button><button class="btn" onclick="toast('已准备导出')">导出</button>
-  </div><div class="curr-tabs"><div class="curr-tab${curCurrency==='USDT'?' active':''}" data-cur="USDT">USDT</div><div class="curr-tab${curCurrency==='CNY'?' active':''}" data-cur="CNY">CNY</div></div><div class="foot-note"><b>代收账户记录：</b>资金划转完成并进入代收钱包后，收款商户在此查看入账金额及付款商户来源。</div>`;
-  const data = MERCHANT_COLLECT_ACCOUNT[curCurrency] || [];
-  const rows = data.map(record => `<tr>
-    <td>${record.idx}</td><td class="mono">${record.plat}</td><td class="mono">${record.merch}</td><td>${record.cur}</td>
-    <td><span class="tag ${record.type === '资金划转入账' ? 'tag-green' : 'tag-blue'}">${record.type}</span></td>
-    <td class="mono">${record.orig}</td><td><span class="${deltaClass(record.delta)}">${record.delta}</span></td><td class="mono">${record.after}</td><td>${record.time}</td>
-    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis" title="${record.remark}">${record.remark}</td>
-  </tr>`).join('') || `<tr><td colspan="${cols.length}" style="text-align:center;padding:40px;color:#999">暂无 ${curCurrency} 数据</td></tr>`;
-  return filters + `<div class="table-card"><table style="min-width:1500px"><thead><tr>${cols.map(column => `<th>${column}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="pager"><span>共 ${data.length} 条</span><span class="pager-btn disabled">&lt;</span><span class="pager-btn active">1</span><span class="pager-btn disabled">&gt;</span><select class="fc-select"><option>10条/页</option></select><span>前往</span><input class="fc-input" value="1" style="width:48px"></div>`;
+// MERCHANT_ACCOUNT_EXPORT_START
+const merchantLedgerColumns = [
+  ['idx', '序号'], ['plat', '平台订单号'], ['merch', '商户订单号'], ['cur', '币种'],
+  ['type', '类型'], ['orig', '账变前余额'], ['delta', '变动金额'], ['fee', '手续费'],
+  ['after', '账变后余额'], ['time', '变动时间'], ['remark', '备注'],
+];
+
+// Bluepay account-change enum, with the labels already used by the merchant pages.
+const merchantLedgerTypeLabels = new Map([
+  [1, '代付'], [2, '代付退回'], [3, '后台调整'], [4, '订单冲正'], [5, '代收'],
+  [6, '结算'], [7, '下发'], [8, '机器人操作下发'], [9, '机器人操作预付'], [10, '机器人操作结算'],
+  [11, '活动赠送'], [12, '其他'], [13, '订单冲销'], [14, '预付手续费充值'], [15, '自有地址预付扣减'],
+  [16, '自有地址预付冲正'], [17, '自有地址服务费配置变更'], [18, '代付冻结'], [19, '代付解冻'],
+  [20, 'USDT代付手续费人工调增'], [21, 'USDT代付手续费人工调减'], [22, 'USDT代付手续费订单冻结'],
+  [23, 'USDT代付手续费正式扣款'], [24, 'USDT代付手续费失败退回'], [25, 'USDT代付充值'],
+  [26, '资金划转转出'], [27, '资金划转入账'],
+]);
+const merchantAccountLedgers = {
+  'merchant-collect-account': {
+    data: MERCHANT_COLLECT_ACCOUNT, title: '代收账户记录',
+    note: '资金划转完成并进入代收钱包后，收款商户在此查看入账金额及付款商户来源。',
+    page: 1, size: 10, query: {},
+  },
+  'merchant-payout-account': {
+    data: MERCHANT_PAYOUT_ACCOUNT, title: '代付账户记录',
+    note: '资金从代付账户划出后，付款商户在此查看扣款金额及收款商户去向。',
+    page: 1, size: 10, query: {},
+  },
+};
+
+function ledgerEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
 }
 
-function renderMerchantPayoutAccountPage() {
-  const cols = ['序号','平台订单号','商户订单号','币种','类型','账变前余额','变动金额','账变后余额','变动时间','备注'];
-  const filters = `<div class="filter-card">
-    <input class="fc-input" placeholder="平台订单号"><input class="fc-input" placeholder="商户订单号"><select class="fc-select"><option>全部状态</option></select>
-    <input class="fc-input" placeholder="变更起始时间" style="width:130px"><span class="fc-sep">至</span><input class="fc-input" placeholder="变更结束时间" style="width:130px">
-    <button class="btn btn-primary" onclick="toast('已搜索')">搜索</button><button class="btn" onclick="toast('已重置')">重置</button><button class="btn" onclick="toast('已准备导出')">导出</button>
-  </div><div class="curr-tabs"><div class="curr-tab${curCurrency==='USDT'?' active':''}" data-cur="USDT">USDT</div><div class="curr-tab${curCurrency==='CNY'?' active':''}" data-cur="CNY">CNY</div></div><div class="foot-note"><b>代付账户记录：</b>资金从代付账户划出后，付款商户在此查看扣款金额及收款商户去向。</div>`;
-  const data = MERCHANT_PAYOUT_ACCOUNT[curCurrency] || [];
-  const rows = data.map(record => `<tr>
-    <td>${record.idx}</td><td class="mono">${record.plat}</td><td class="mono">${record.merch}</td><td>${record.cur}</td>
-    <td><span class="tag ${record.type === '资金划转转出' ? 'tag-red' : 'tag-blue'}">${record.type}</span></td>
-    <td class="mono">${record.orig}</td><td><span class="${deltaClass(record.delta)}">${record.delta}</span></td><td class="mono">${record.after}</td><td>${record.time}</td>
-    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis" title="${record.remark}">${record.remark}</td>
-  </tr>`).join('') || `<tr><td colspan="${cols.length}" style="text-align:center;padding:40px;color:#999">暂无 ${curCurrency} 数据</td></tr>`;
-  return filters + `<div class="table-card"><table style="min-width:1500px"><thead><tr>${cols.map(column => `<th>${column}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="pager"><span>共 ${data.length} 条</span><span class="pager-btn disabled">&lt;</span><span class="pager-btn active">1</span><span class="pager-btn disabled">&gt;</span><select class="fc-select"><option>10条/页</option></select><span>前往</span><input class="fc-input" value="1" style="width:48px"></div>`;
+function ledgerInstant(value) {
+  const time = String(value ?? "").trim().replaceAll("/", "-").replace(" ", "T");
+  // Existing fixture timestamps are already local to the backend (UTC+8).
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(time)) return NaN;
+  return Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(time) ? time : time + "+08:00");
 }
+
+function ledgerTime(value) {
+  const instant = ledgerInstant(value);
+  return Number.isFinite(instant)
+    ? new Date(instant + 8 * 60 * 60 * 1000).toISOString().slice(0, 19).replace("T", " ")
+    : "—";
+}
+
+function ledgerFee(row) {
+  const recorded = String(row.fee ?? "").trim();
+  if (recorded) return /^[+-]?\d+(?:\.\d+)?$/.test(recorded) ? recorded : "";
+
+  const fields = String(row.remark ?? "").split(/[；;\n]|[，,](?!\s*\d)/)
+    .map(field => field.match(/^\s*(本账户(?:实际承担的?)?手续费|手续费)\s*[:：]\s*(.*?)\s*$/))
+    .filter(Boolean);
+  const accountFees = fields.filter(([, label]) => label.startsWith("本账户"));
+  const candidates = accountFees.length ? accountFees : fields;
+  if (candidates.length !== 1) return "";
+
+  const parts = candidates[0][2].replaceAll("，", ",")
+    .match(/^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(CNY|USDT|TRX|元)?$/i);
+  if (!parts) return "";
+  const [, amount, unit] = parts;
+  const currency = unit === "元" ? "CNY" : unit?.toUpperCase();
+  return !currency || currency === row.currency ? amount.replaceAll(",", "") : "";
+}
+
+function merchantLedgerType(row) {
+  const label = String(row.type ?? '').trim();
+  if (!label) return '—';
+  if (/^[+-]?\d+(?:\.\d+)?$/.test(label)) return merchantLedgerTypeLabels.get(Number(label)) ?? '未知类型';
+  return label;
+}
+
+function merchantLedgerRecord(row) {
+  const fee = ledgerFee({ ...row, currency: row.cur });
+  const [whole, decimals = ''] = fee.split('.');
+  return {
+    ...row,
+    type: merchantLedgerType(row),
+    time: ledgerTime(row.time),
+    fee: fee ? `${whole}.${decimals.padEnd(row.cur === 'CNY' ? 2 : 6, '0')}` : '—',
+    remark: row.remark || '—',
+  };
+}
+
+function filterMerchantLedger(rows, query) {
+  const includes = (value, term) => !term || String(value ?? '').toLowerCase().includes(term.toLowerCase());
+  const start = ledgerInstant(query.start);
+  const end = ledgerInstant(query.end);
+  return rows.filter(row =>
+    includes(row.plat, query.plat) && includes(row.merch, query.merch) &&
+    (!query.type || merchantLedgerType(row) === query.type) &&
+    (!query.start || ledgerInstant(row.time) >= start) &&
+    (!query.end || ledgerInstant(row.time) <= end)
+  );
+}
+
+function merchantLedgerCsv(rows) {
+  const quote = (value) => {
+    let content = String(value ?? '');
+    if (/^\s*[=+@-]/.test(content) && !/^[+-]?\d[\d,]*(?:\.\d+)?$/.test(content)) content = "'" + content;
+    return '"' + content.replaceAll('"', '""') + '"';
+  };
+  const lines = [merchantLedgerColumns.map(([, label]) => label)];
+  for (const row of rows) {
+    const record = merchantLedgerRecord(row);
+    lines.push(merchantLedgerColumns.map(([key]) => record[key]));
+  }
+  return '\uFEFF' + lines.map(line => line.map(quote).join(',')).join('\r\n');
+}
+
+function merchantLedgerMatches(ledger) {
+  return filterMerchantLedger(ledger.data[curCurrency] ?? [], ledger.query);
+}
+
+function downloadMerchantLedger(ledger) {
+  const rows = merchantLedgerMatches(ledger);
+  if (!rows.length) return toast('当前筛选没有可导出的流水');
+  const url = URL.createObjectURL(new Blob([merchantLedgerCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${ledger.title}-${curCurrency}.csv`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`已导出 ${rows.length} 条流水`);
+}
+
+function merchantLedgerResults(ledger) {
+  const rows = merchantLedgerMatches(ledger);
+  const pageCount = Math.max(1, Math.ceil(rows.length / ledger.size));
+  ledger.page = Math.min(Math.max(1, ledger.page), pageCount);
+  const offset = (ledger.page - 1) * ledger.size;
+  const body = rows.slice(offset, offset + ledger.size).map(row => {
+    const record = merchantLedgerRecord(row);
+    const cells = merchantLedgerColumns.map(([key]) => {
+      const value = ledgerEscape(record[key]);
+      if (key === 'type') {
+        const color = { '资金划转入账': 'tag-green', '资金划转转出': 'tag-red' }[record.type] ?? 'tag-blue';
+        return `<td><span class="tag ${color}">${value}</span></td>`;
+      }
+      if (key === 'delta') return `<td><span class="${deltaClass(record.delta)}">${value}</span></td>`;
+      if (key === 'remark') return `<td class="merchant-ledger-remark" title="${value}">${value}</td>`;
+      const mono = ['plat', 'merch', 'orig', 'fee', 'after'].includes(key);
+      return `<td${mono ? ' class="mono"' : ''}>${value}</td>`;
+    });
+    return `<tr>${cells.join('')}</tr>`;
+  }).join('') || `<tr><td colspan="${merchantLedgerColumns.length}" class="merchant-ledger-empty">暂无符合条件的流水</td></tr>`;
+  return `<div class="table-card merchant-ledger-table"><table><thead><tr>${merchantLedgerColumns.map(([key, label]) =>
+    `<th${key === 'fee' ? ' data-merchant-ledger-fee' : ''}>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+    <div class="pager merchant-ledger-pager"><span>共 ${rows.length} 条</span>
+      <button type="button" class="pager-btn ${ledger.page === 1 ? 'disabled' : ''}" aria-label="上一页" data-ledger-page="${ledger.page - 1}" ${ledger.page === 1 ? 'disabled' : ''}>&lt;</button>
+      <span class="pager-btn active" aria-current="page">${ledger.page}</span>
+      <button type="button" class="pager-btn ${ledger.page === pageCount ? 'disabled' : ''}" aria-label="下一页" data-ledger-page="${ledger.page + 1}" ${ledger.page === pageCount ? 'disabled' : ''}>&gt;</button>
+      <select class="fc-select" aria-label="每页条数" name="ledgerPageSize">${[10, 20, 50].map(size => `<option value="${size}" ${ledger.size === size ? 'selected' : ''}>${size}条/页</option>`).join('')}</select>
+      <span>前往</span><input type="number" min="1" max="${pageCount}" class="fc-input merchant-ledger-page" name="ledgerPage" value="${ledger.page}" aria-label="页码">
+    </div>`;
+}
+
+function renderMerchantAccountLedger(ledger) {
+  const types = [...new Set(Object.values(ledger.data).flat().map(merchantLedgerType))];
+  const value = name => ledgerEscape(ledger.query[name]);
+  return `<form class="filter-card merchant-ledger-filter" id="merchantLedgerFilter" aria-label="${ledger.title}筛选">
+    <input name="plat" class="fc-input" aria-label="平台订单号" placeholder="平台订单号" value="${value('plat')}">
+    <input name="merch" class="fc-input" aria-label="商户订单号" placeholder="商户订单号" value="${value('merch')}">
+    <select name="type" class="fc-select" aria-label="类型"><option value="">全部类型</option>${types.map(type =>
+      `<option ${type === ledger.query.type ? 'selected' : ''}>${ledgerEscape(type)}</option>`).join('')}</select>
+    <input name="start" class="fc-input merchant-ledger-date" type="datetime-local" step="1" aria-label="变更起始时间 (UTC+8)" value="${value('start')}"><span class="fc-sep">至</span>
+    <input name="end" class="fc-input merchant-ledger-date" type="datetime-local" step="1" aria-label="变更结束时间 (UTC+8)" value="${value('end')}">
+    <button type="submit" class="btn btn-primary">搜索</button><button type="reset" class="btn">重置</button><button type="button" class="btn" data-merchant-ledger-export>导出</button>
+  </form><div class="curr-tabs">${Object.keys(ledger.data).map(currency =>
+    `<div class="curr-tab${curCurrency === currency ? ' active' : ''}" data-cur="${currency}">${currency}</div>`).join('')}</div>
+  <div class="foot-note"><b>${ledger.title}：</b>${ledger.note}</div>
+  <div id="merchantLedgerResults">${merchantLedgerResults(ledger)}</div>`;
+}
+
+function bindMerchantLedger(ledger) {
+  const form = $('merchantLedgerFilter');
+  const results = $('merchantLedgerResults');
+  const refresh = () => { results.innerHTML = merchantLedgerResults(ledger); };
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const query = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+    if (query.start && query.end && ledgerInstant(query.start) > ledgerInstant(query.end)) {
+      return toast('结束时间不能早于开始时间');
+    }
+    ledger.query = query;
+    ledger.page = 1;
+    refresh();
+  });
+  form.addEventListener('reset', () => {
+    ledger.query = {};
+    ledger.page = 1;
+    queueMicrotask(() => {
+      for (const name of ['plat', 'merch', 'type', 'start', 'end']) form.elements[name].value = '';
+      refresh();
+    });
+  });
+  form.querySelector('[data-merchant-ledger-export]').addEventListener('click', () => downloadMerchantLedger(ledger));
+  results.addEventListener('click', event => {
+    const button = event.target.closest('[data-ledger-page]');
+    if (!button) return;
+    ledger.page = Number(button.dataset.ledgerPage);
+    refresh();
+  });
+  results.addEventListener('change', event => {
+    if (event.target.name === 'ledgerPageSize') {
+      ledger.size = Number(event.target.value);
+      ledger.page = 1;
+    } else if (event.target.name === 'ledgerPage') {
+      ledger.page = Math.floor(Number(event.target.value)) || 1;
+    } else {
+      return;
+    }
+    refresh();
+  });
+}
+// MERCHANT_ACCOUNT_EXPORT_END
 
 function getFlowData(p, cur) {
   if(p.title.includes('通道')) return cur==='CNY'?CH_CNY:cur==='USDT'?CH_USDT:CH_TRX;
