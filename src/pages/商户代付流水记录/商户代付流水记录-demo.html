@@ -223,6 +223,19 @@
       gap: 14px 28px;
     }
     .filters.two-line { max-width: 1480px; }
+
+    .ledger-filters .field { max-width: 100%; }
+    .ledger-filters .control { min-width: 0; }
+    .ledger-dates, .ledger-actions { display: flex; align-items: center; gap: 8px; }
+    .ledger-dates .control { width: 190px; }
+    .ledger-table { min-width: 2110px; }
+    .ledger-pagination { flex-wrap: wrap; height: auto; min-height: 54px; }
+    .ledger-jump { width: 60px; }
+    @media (max-width: 580px) {
+      .ledger-dates { flex-wrap: wrap; }
+      .ledger-dates .control { width: 165px; }
+    }
+
     .field {
       display: inline-flex;
       align-items: center;
@@ -1155,43 +1168,227 @@
       document.querySelector(".merchant-modal").focus();
     }
 
+    // MERCHANT_LEDGER_START
+    const ledgerColumns = [
+      ["number", "序号", 70],
+      ["merchant", "商户名称", 150],
+      ["merchantNo", "商户号", 145],
+      ["platformOrder", "平台订单号 / 划转单号", 190],
+      ["merchantOrder", "商户订单号", 175],
+      ["type", "类型", 145],
+      ["currency", "币种", 80],
+      ["before", "原金额", 130],
+      ["change", "变动金额", 150],
+      ["fee", "手续费", 130],
+      ["after", "变动后金额", 140],
+      ["time", "变动时间", 175],
+      ["remark", "备注", 280],
+      ["action", "操作", 150],
+    ];
+    // Account-change codes with the labels used in the admin table.
+    const ledgerTypeLabels = new Map([
+      [1, '代付'], [2, '代付退回'], [3, '后台调整'], [4, '订单冲正'], [5, '代收'],
+      [6, '结算'], [7, '下发'], [8, '机器人操作下发'], [9, '机器人操作预付'], [10, '机器人操作结算'],
+      [11, '活动赠送'], [12, '其他'], [13, '订单冲销'], [14, '预付手续费充值'], [15, '自有地址预付扣减'],
+      [16, '自有地址预付冲正'], [17, '自有地址服务费配置变更'], [18, '代付冻结'], [19, '代付解冻'],
+      [20, 'USDT代付手续费人工调增'], [21, 'USDT代付手续费人工调减'], [22, 'USDT代付手续费订单冻结'],
+      [23, 'USDT代付手续费正式扣款'], [24, 'USDT代付手续费失败退回'], [25, 'USDT代付充值'],
+      [26, '资金划转转出'], [27, '资金划转转入'],
+    ]);
+    const ledgerQuery = {};
+    const ledgerPageSizeOptions = [10, 20, 50];
+    let ledgerPage = 1;
+    let ledgerPageSize = ledgerPageSizeOptions[0];
+
+    function ledgerEscape(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]);
+    }
+
+    function ledgerInstant(value) {
+      const time = String(value ?? "").trim().replace(" ", "T");
+      // Existing fixture timestamps are already local to the backend (UTC+8).
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(time)) return NaN;
+      return Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(time) ? time : time + "+08:00");
+    }
+
+    function ledgerTime(value) {
+      const instant = ledgerInstant(value);
+      return Number.isFinite(instant)
+        ? new Date(instant + 8 * 60 * 60 * 1000).toISOString().slice(0, 19).replace("T", " ")
+        : "—";
+    }
+
+    function ledgerFee(row) {
+      const recorded = String(row.fee ?? "").trim();
+      if (recorded) return /^[+-]?\d+(?:\.\d+)?$/.test(recorded) ? recorded : "";
+      const fields = String(row.remark ?? "").matchAll(/(?:^|[；;，,\n])\s*(本账户(?:实际承担的?)?手续费|手续费)\s*[:：]\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(CNY|USDT|TRX|元)?\s*(?=$|[；;，,\n])/gi);
+      const fees = [...fields];
+      const accountFees = fees.filter(([, label]) => label.startsWith("本账户"));
+      const matching = (accountFees.length ? accountFees : fees)
+          .filter(([, , , unit]) => !unit || (unit === "元" ? "CNY" : unit.toUpperCase()) === row.currency);
+      return matching.length === 1 ? matching[0][2].replaceAll(",", "") : "";
+    }
+
+    function ledgerRows(kind, currency) {
+      const isPayout = kind === "payout-record";
+      const walletBelongsToLedger = (walletName) => walletName.includes(isPayout ? "代付" : "代收");
+      const transfers = transferOrders.filter((order) => order.status === "已完成" && order.currency === currency);
+      const entries = transfers.flatMap((order) => {
+        const directions = [
+          { own: order.source, other: order.target, outbound: true },
+          { own: order.target, other: order.source, outbound: false },
+        ];
+        return directions.filter(({ own }) => walletBelongsToLedger(own[2])).map(({ own, other, outbound }) => ({
+          merchant: own[0], merchantNo: own[1], platformOrder: order.no, merchantOrder: "—",
+          type: outbound ? 26 : 27, currency,
+          before: own[3], change: outbound ? -order.amount : order.received, after: own[5],
+          time: order.changed, action: "查看划转订单", transferOrder: order.no,
+          remark: outbound ? `资金划转给：${other[0]}（${other[1]}）` : `入账来源：${other[0]}（${other[1]}）划转给本商户`,
+        }));
+      });
+      const payment = {
+        number: 337, merchant: "示例商户 A", merchantNo: "M00000901",
+        platformOrder: `BP-DEMO-${isPayout ? "DF" : "DS"}-${currency}-001`,
+        merchantOrder: `M-DEMO-${isPayout ? "DF" : "DS"}-${currency}-001`,
+        type: isPayout ? "代付" : "代收", currency, before: 550,
+        change: isPayout ? -102 : 98, after: isPayout ? 448 : 648,
+        time: "2026-08-17T17:12:36Z", action: "—",
+        remark: isPayout ? `代付金额：100.00 ${currency}；本账户手续费：2.00 ${currency}；合计扣款：102.00 ${currency}`
+          : `代收金额：100.00 ${currency}；手续费：2.00 ${currency}；实际入账：98.00 ${currency}`,
+      };
+      const adjustment = {
+        number: 336, merchant: "示例商户 A", merchantNo: "M00000901", platformOrder: "—", merchantOrder: "—",
+        type: "后台调整", currency, before: 500, change: 50, after: 550, time: "2026-08-16 18:20:43",
+        remark: "沿用现有流水", action: "—",
+      };
+      return [payment, ...entries.map((row, index) => ({ ...row, number: entries.length - index })), adjustment];
+    }
+
+    function ledgerType(row) {
+      const label = String(row.type ?? "").trim();
+      if (!label) return "—";
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(label)) return ledgerTypeLabels.get(Number(label)) ?? "未知类型";
+      return label;
+    }
+
+    function ledgerRowRecord(row) {
+      const fee = ledgerFee(row);
+      // Keep the precision stored with the original fee, with at least two decimal places.
+      const [whole, decimals = ""] = fee.split(".");
+      const feeText = fee ? `${whole}.${decimals.padEnd(2, "0")} ${row.currency}` : "—";
+      return {
+        ...row,
+        type: ledgerType(row),
+        before: transferMoney(row.before, row.currency),
+        change: (row.change > 0 ? "+" : "") + transferMoney(row.change, row.currency),
+        fee: feeText,
+        after: transferMoney(row.after, row.currency),
+        time: ledgerTime(row.time),
+      };
+    }
+
+    function filterLedgerRows(rows, query) {
+      const includes = (value, search) => !search || value.toLowerCase().includes(search.toLowerCase());
+      const start = ledgerInstant(query.start);
+      const end = ledgerInstant(query.end);
+      return rows.filter((row) =>
+        includes(row.platformOrder, query.platformOrder) &&
+        includes(row.merchantOrder, query.merchantOrder) &&
+        includes(row.merchant + " " + row.merchantNo, query.merchant) &&
+        (!query.type || ledgerType(row) === query.type) &&
+        (!query.start || ledgerInstant(row.time) >= start) &&
+        (!query.end || ledgerInstant(row.time) <= end)
+      );
+    }
+
+    function ledgerCsv(rows) {
+      const quote = (value) => {
+        let text = String(value ?? "");
+        const signedAmount = /^[+-]\d[\d,]*(?:\.\d+)? (?:CNY|USDT|TRX)$/.test(text);
+        if (/^\s*[=+@-]/.test(text) && !signedAmount) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+      };
+      const lines = [ledgerColumns.map(([, label]) => label)];
+      for (const row of rows) {
+        const record = ledgerRowRecord(row);
+        lines.push(ledgerColumns.map(([key]) => record[key]));
+      }
+      return "\uFEFF" + lines.map((line) => line.map(quote).join(",")).join("\r\n");
+    }
+
+    function downloadLedger(kind) {
+      const currency = ledgerCurrency[kind];
+      const rows = filterLedgerRows(ledgerRows(kind, currency), ledgerQuery);
+      if (!rows.length) return showToast("当前筛选没有可导出的流水");
+      const url = URL.createObjectURL(new Blob([ledgerCsv(rows)], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${pageMeta[kind].title}-${currency}.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已导出 ${rows.length} 条流水`);
+    }
+
+    function ledgerPagination(total) {
+      const count = Math.max(1, Math.ceil(total / ledgerPageSize));
+      return `<div class="pagination ledger-pagination"><span>共 ${total} 条</span><select id="ledgerPageSize" class="control" aria-label="每页条数">${ledgerPageSizeOptions.map((size) => `<option value="${size}" ${ledgerPageSize === size ? "selected" : ""}>${size}条/页</option>`).join("")}</select>
+        <button type="button" class="page-button" aria-label="上一页" data-ledger-page="${ledgerPage - 1}" ${ledgerPage === 1 ? "disabled" : ""}>‹</button>
+        <button type="button" class="page-button current" aria-current="page">${ledgerPage}</button>
+        <button type="button" class="page-button" aria-label="下一页" data-ledger-page="${ledgerPage + 1}" ${ledgerPage === count ? "disabled" : ""}>›</button>
+        <span>前往</span><input id="ledgerPageJump" type="number" min="1" max="${count}" class="control ledger-jump" value="${ledgerPage}" aria-label="页码"><span>页</span></div>`;
+    }
+
+    function ledgerResultHtml(kind) {
+      const rows = filterLedgerRows(ledgerRows(kind, ledgerCurrency[kind]), ledgerQuery);
+      ledgerPage = Math.min(Math.max(1, ledgerPage), Math.max(1, Math.ceil(rows.length / ledgerPageSize)));
+      const offset = (ledgerPage - 1) * ledgerPageSize;
+      const htmlRows = rows.slice(offset, offset + ledgerPageSize).map((row) => {
+        const record = ledgerRowRecord(row);
+        const cells = ledgerColumns.map(([key]) => {
+          const value = ledgerEscape(record[key]);
+          if (key === "type" && row.transferOrder) {
+            return `<td><span class="tag ${row.change < 0 ? "danger" : "success"}">${value}</span></td>`;
+          }
+          if (key === "action" && row.transferOrder) {
+            return `<td class="op-links"><button type="button" class="link" data-transfer-detail="${ledgerEscape(row.transferOrder)}">${value}</button></td>`;
+          }
+          const cls = key === "change" ? (row.change < 0 ? "red" : "green")
+            : ["merchantNo", "platformOrder", "merchantOrder"].includes(key) ? "mono" : "";
+          return `<td class="${cls}">${value}</td>`;
+        });
+        return `<tr>${cells.join("")}</tr>`;
+      }).join("");
+      return `<div class="table-wrap"><table class="ledger-table"><colgroup>${ledgerColumns.map(([, , width]) => `<col style="width:${width}px">`).join("")}</colgroup>
+        <thead><tr>${ledgerColumns.map(([key, label]) => `<th ${key === "fee" ? 'data-ledger-fee' : ""}>${label}</th>`).join("")}</tr></thead>
+        <tbody>${htmlRows || `<tr><td colspan="${ledgerColumns.length}" class="recharge-empty">暂无符合条件的流水</td></tr>`}</tbody>
+      </table></div>${ledgerPagination(rows.length)}`;
+    }
+
     function accountLedgerPage(kind) {
       const isPayout = kind === "payout-record";
-      const title = isPayout ? "商户代付流水记录" : "商户代收流水记录";
       const currentCurrency = ledgerCurrency[kind];
       const currencies = isPayout ? ["CNY", "USDT"] : ["CNY", "USDT", "TRX"];
-      const completed = transferOrders.filter((order) => order.status === "已完成" && order.currency === currentCurrency);
-      const walletBelongsToLedger = (walletName) => isPayout ? walletName.includes("代付") : walletName.includes("代收");
-      const transferEntries = completed.flatMap((order) => {
-        const entries = [];
-        if (walletBelongsToLedger(order.source[2])) entries.push({ order, own: order.source, other: order.target, outbound: true });
-        if (walletBelongsToLedger(order.target[2])) entries.push({ order, own: order.target, other: order.source, outbound: false });
-        return entries;
-      });
-      const transferRows = transferEntries.map(({ order, own, other, outbound }, index) => {
-        const changed = outbound ? -order.amount : order.received;
-        const directionRemark = outbound
-          ? `资金划转给：${other[0]}（${other[1]}）`
-          : `入账来源：${other[0]}（${other[1]}）划转给本商户`;
-        return `<tr>
-          <td>${transferEntries.length - index}</td><td>${own[0]}</td><td class="mono">${own[1]}</td><td class="mono">${order.no}</td><td>—</td>
-          <td><span class="tag ${outbound ? "danger" : "success"}">资金划转${outbound ? "转出" : "转入"}</span></td><td>${order.currency}</td>
-          <td>${transferMoney(own[3], order.currency)}</td><td class="${outbound ? "red" : "green"}">${outbound ? "-" : "+"}${transferMoney(Math.abs(changed), order.currency)}</td><td>${transferMoney(own[5], order.currency)}</td>
-          <td>${order.changed}</td><td>${directionRemark}</td>
-          <td class="op-links"><button type="button" class="link" data-transfer-detail="${order.no}">查看划转订单</button></td>
-        </tr>`;
-      }).join("");
-      const ordinaryRows = `<tr><td>336</td><td>示例商户 A</td><td class="mono">M00000901</td><td>—</td><td>—</td><td>后台调整</td><td>${currentCurrency}</td><td>${transferMoney(500, currentCurrency)}</td><td class="green">+${transferMoney(50, currentCurrency)}</td><td>${transferMoney(550, currentCurrency)}</td><td>2026-08-16 18:20:43</td><td>沿用现有流水</td><td>—</td></tr>`;
-      return `<div class="filters" aria-label="${title}筛选">
-        ${field("平台订单号", input("请输入平台订单号", 190))}${field("商户订单号", input("请输入商户订单号", 190))}
-        ${field("类型", select("全部类型", 150))}${field("变动时间", '<div class="control range" style="width:280px"><span>◷　开始时间</span><strong>至</strong><span>结束时间</span></div>')}
-        ${field("商户", input("商户名称 / 商户号", 200))}${button("搜索", "primary")}${button("重置")}${button("导出")}
-      </div>
-      <div class="subtabs" style="margin-top:22px">${currencies.map((currency) => `<button type="button" class="subtab ${currency === currentCurrency ? "active" : ""}" data-ledger-tab="${kind}:${currency}">${currency}</button>`).join("")}</div>
-      <div class="table-wrap"><table style="min-width:1900px"><colgroup><col style="width:70px"><col style="width:150px"><col style="width:145px"><col style="width:190px"><col style="width:175px"><col style="width:145px"><col style="width:80px"><col style="width:130px"><col style="width:150px"><col style="width:140px"><col style="width:175px"><col style="width:280px"><col style="width:150px"></colgroup>
-        <thead><tr><th>序号</th><th>商户名称</th><th>商户号</th><th>平台订单号 / 划转单号</th><th>商户订单号</th><th>类型</th><th>币种</th><th>原金额</th><th>变动金额</th><th>变动后金额</th><th>变动时间</th><th>备注</th><th>操作</th></tr></thead>
-        <tbody>${transferRows || `<tr><td colspan="13" class="recharge-empty">当前币种暂无已完成的资金划转记录</td></tr>`}${ordinaryRows}</tbody></table></div>${pagination(transferRows ? transferEntries.length + 1 : 1)}`;
+      const allTypes = [...new Set(currencies.flatMap((currency) => ledgerRows(kind, currency).map(ledgerType)))];
+      return `<form id="ledgerFilters" class="filters ledger-filters" aria-label="${pageMeta[kind].title}筛选">
+        ${field("平台订单号", '<input name="platformOrder" class="control" placeholder="请输入平台订单号" aria-label="平台订单号">')}
+        ${field("商户订单号", '<input name="merchantOrder" class="control" placeholder="请输入商户订单号" aria-label="商户订单号">')}
+        ${field("类型", `<select name="type" class="control" aria-label="类型"><option value="">全部类型</option>${allTypes.map((type) => `<option>${ledgerEscape(type)}</option>`).join("")}</select>`)}
+        ${field("变动时间", '<div class="ledger-dates"><input name="start" class="control" type="datetime-local" step="1" aria-label="开始时间 (UTC+8)"><span>至</span><input name="end" class="control" type="datetime-local" step="1" aria-label="结束时间 (UTC+8)"></div>')}
+        ${field("商户", '<input name="merchant" class="control" placeholder="商户名称 / 商户号" aria-label="商户">')}
+        <div class="ledger-actions"><button type="submit" class="btn primary">搜索</button><button type="reset" class="btn">重置</button><button type="button" class="btn" data-ledger-export>导出</button></div>
+      </form>
+      <div class="subtabs" style="margin-top:22px">${currencies.map((currency) => `<button type="button" class="subtab ${currency === currentCurrency ? "active" : ""}" data-ledger-tab="${kind}:${currency}" aria-pressed="${currency === currentCurrency}">${currency}</button>`).join("")}</div>
+      <div id="ledgerResults">${ledgerResultHtml(kind)}</div>`;
     }
+
+    function updateLedgerResults() {
+      document.getElementById("ledgerResults").innerHTML = ledgerResultHtml(currentPage);
+    }
+    // MERCHANT_LEDGER_END
 
     function transferOrdersPage() {
       const completed = transferOrders.filter((order) => order.status === "已完成");
@@ -1313,7 +1510,22 @@
       if (target.dataset.ledgerTab !== undefined) {
         const [kind, currency] = target.dataset.ledgerTab.split(":");
         ledgerCurrency[kind] = currency;
-        renderPage();
+        ledgerPage = 1;
+        for (const tab of document.querySelectorAll("[data-ledger-tab]")) {
+          const active = tab === target;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-pressed", String(active));
+        }
+        updateLedgerResults();
+        return;
+      }
+      if (target.hasAttribute("data-ledger-export")) {
+        downloadLedger(currentPage);
+        return;
+      }
+      if (target.dataset.ledgerPage !== undefined) {
+        ledgerPage = Number(target.dataset.ledgerPage);
+        updateLedgerResults();
         return;
       }
       if (target.dataset.transferAction && target.dataset.transferOrder) {
@@ -1360,6 +1572,36 @@
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && document.getElementById("merchantModalRoot").innerHTML) closeMerchantModal();
+    });
+
+
+    document.addEventListener("submit", (event) => {
+      if (event.target.id !== "ledgerFilters") return;
+      event.preventDefault();
+      const query = Object.fromEntries([...new FormData(event.target)].map(([name, value]) => [name, value.trim()]));
+      if (query.start && query.end && ledgerInstant(query.start) > ledgerInstant(query.end)) {
+        return showToast("结束时间不能早于开始时间");
+      }
+      Object.assign(ledgerQuery, query);
+      ledgerPage = 1;
+      updateLedgerResults();
+    });
+    document.addEventListener("reset", (event) => {
+      if (event.target.id !== "ledgerFilters") return;
+      for (const name of Object.keys(ledgerQuery)) delete ledgerQuery[name];
+      ledgerPage = 1;
+      updateLedgerResults();
+    });
+    document.addEventListener("change", (event) => {
+      if (event.target.id === "ledgerPageSize") {
+        ledgerPageSize = Number(event.target.value);
+        ledgerPage = 1;
+      } else if (event.target.id === "ledgerPageJump") {
+        ledgerPage = Number(event.target.value) || 1;
+      } else {
+        return;
+      }
+      updateLedgerResults();
     });
 
     renderPage();
