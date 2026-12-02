@@ -1223,12 +1223,20 @@
     function ledgerFee(row) {
       const recorded = String(row.fee ?? "").trim();
       if (recorded) return /^[+-]?\d+(?:\.\d+)?$/.test(recorded) ? recorded : "";
-      const fields = String(row.remark ?? "").matchAll(/(?:^|[；;，,\n])\s*(本账户(?:实际承担的?)?手续费|手续费)\s*[:：]\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(CNY|USDT|TRX|元)?\s*(?=$|[；;，,\n])/gi);
-      const fees = [...fields];
-      const accountFees = fees.filter(([, label]) => label.startsWith("本账户"));
-      const matching = (accountFees.length ? accountFees : fees)
-          .filter(([, , , unit]) => !unit || (unit === "元" ? "CNY" : unit.toUpperCase()) === row.currency);
-      return matching.length === 1 ? matching[0][2].replaceAll(",", "") : "";
+
+      const fields = String(row.remark ?? "").split(/[；;\n]|[，,](?!\s*\d)/)
+        .map(field => field.match(/^\s*(本账户(?:实际承担的?)?手续费|手续费)\s*[:：]\s*(.*?)\s*$/))
+        .filter(Boolean);
+      const accountFees = fields.filter(([, label]) => label.startsWith("本账户"));
+      const candidates = accountFees.length ? accountFees : fields;
+      if (candidates.length !== 1) return "";
+
+      const parts = candidates[0][2].replaceAll("，", ",")
+        .match(/^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(CNY|USDT|TRX|元)?$/i);
+      if (!parts) return "";
+      const [, amount, unit] = parts;
+      const currency = unit === "元" ? "CNY" : unit?.toUpperCase();
+      return !currency || currency === row.currency ? amount.replaceAll(",", "") : "";
     }
 
     function ledgerRows(kind, currency) {

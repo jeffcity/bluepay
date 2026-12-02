@@ -23,6 +23,11 @@ test('两页使用相同的手续费、时间与导出规则', () => {
   assert.equal(fee({ remark }), '2.001234');
   assert.equal(fee({ remark, fee: 0 }), '0');
   assert.equal(fee({ remark: '手续费：1,000.056 USDT' }), '1000.056');
+  assert.equal(fee({ remark: '手续费：1，000.056 USDT' }), '1000.056');
+  assert.equal(fee({ remark: '手续费：1,000.056 EUR' }), '');
+  assert.equal(fee({ remark: '手续费：1,000.056%' }), '');
+  assert.equal(fee({ remark: '手续费：1,00 USDT' }), '');
+  assert.equal(fee({ remark: '本账户手续费：不明；手续费：3 USDT' }), '');
   assert.equal(fee({ remark: '手续费：2.00 TRX' }), '');
   assert.equal(fee({ remark: '手续费：2%；金额：100.00 USDT' }), '');
   assert.equal(fee({ remark: '手续费：3 USDT；手续费：4 USDT' }), '');
