@@ -1381,12 +1381,13 @@
       const currentCurrency = ledgerCurrency[kind];
       const currencies = isPayout ? ["CNY", "USDT"] : ["CNY", "USDT", "TRX"];
       const allTypes = [...new Set(currencies.flatMap((currency) => ledgerRows(kind, currency).map(ledgerType)))];
+      const value = (name) => ledgerEscape(ledgerQuery[name]);
       return `<form id="ledgerFilters" class="filters ledger-filters" aria-label="${pageMeta[kind].title}筛选">
-        ${field("平台订单号", '<input name="platformOrder" class="control" placeholder="请输入平台订单号" aria-label="平台订单号">')}
-        ${field("商户订单号", '<input name="merchantOrder" class="control" placeholder="请输入商户订单号" aria-label="商户订单号">')}
-        ${field("类型", `<select name="type" class="control" aria-label="类型"><option value="">全部类型</option>${allTypes.map((type) => `<option>${ledgerEscape(type)}</option>`).join("")}</select>`)}
-        ${field("变动时间", '<div class="ledger-dates"><input name="start" class="control" type="datetime-local" step="1" aria-label="开始时间 (UTC+8)"><span>至</span><input name="end" class="control" type="datetime-local" step="1" aria-label="结束时间 (UTC+8)"></div>')}
-        ${field("商户", '<input name="merchant" class="control" placeholder="商户名称 / 商户号" aria-label="商户">')}
+        ${field("平台订单号", `<input name="platformOrder" class="control" placeholder="请输入平台订单号" aria-label="平台订单号" value="${value("platformOrder")}">`)}
+        ${field("商户订单号", `<input name="merchantOrder" class="control" placeholder="请输入商户订单号" aria-label="商户订单号" value="${value("merchantOrder")}">`)}
+        ${field("类型", `<select name="type" class="control" aria-label="类型"><option value="">全部类型</option>${allTypes.map((type) => `<option${ledgerQuery.type === type ? " selected" : ""}>${ledgerEscape(type)}</option>`).join("")}</select>`)}
+        ${field("变动时间", `<div class="ledger-dates"><input name="start" class="control" type="datetime-local" step="1" aria-label="开始时间 (UTC+8)" value="${value("start")}"><span>至</span><input name="end" class="control" type="datetime-local" step="1" aria-label="结束时间 (UTC+8)" value="${value("end")}"></div>`)}
+        ${field("商户", `<input name="merchant" class="control" placeholder="商户名称 / 商户号" aria-label="商户" value="${value("merchant")}">`)}
         <div class="ledger-actions"><button type="submit" class="btn primary">搜索</button><button type="reset" class="btn">重置</button><button type="button" class="btn" data-ledger-export>导出</button></div>
       </form>
       <div class="subtabs" style="margin-top:22px">${currencies.map((currency) => `<button type="button" class="subtab ${currency === currentCurrency ? "active" : ""}" data-ledger-tab="${kind}:${currency}" aria-pressed="${currency === currentCurrency}">${currency}</button>`).join("")}</div>
@@ -1596,6 +1597,10 @@
     });
     document.addEventListener("reset", (event) => {
       if (event.target.id !== "ledgerFilters") return;
+      event.preventDefault();
+      for (const control of event.target.elements) {
+        if (control.name) control.value = "";
+      }
       for (const name of Object.keys(ledgerQuery)) delete ledgerQuery[name];
       ledgerPage = 1;
       updateLedgerResults();
@@ -1605,7 +1610,7 @@
         ledgerPageSize = Number(event.target.value);
         ledgerPage = 1;
       } else if (event.target.id === "ledgerPageJump") {
-        ledgerPage = Number(event.target.value) || 1;
+        ledgerPage = Math.floor(Number(event.target.value)) || 1;
       } else {
         return;
       }

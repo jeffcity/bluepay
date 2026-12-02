@@ -11,7 +11,11 @@ function ledgerApi(html) {
   const orders = html.match(/    const transferOrders = \[[\s\S]*?\n    \];/)[0];
   const money = html.match(/    function transferMoney[\s\S]*?\n    }/)[0];
   return vm.runInNewContext(`${orders}\n${money}\n${block(html)}
-    ({ ledgerFee, ledgerCsv, ledgerRows, ledgerRowRecord, ledgerTime, filterLedgerRows, ledgerColumns })`);
+    const ledgerCurrency = { 'payout-record': 'USDT' };
+    const pageMeta = { 'payout-record': { title: '商户代付流水记录' } };
+    const field = (label, control) => control;
+    ({ ledgerFee, ledgerCsv, ledgerRows, ledgerRowRecord, ledgerTime, filterLedgerRows,
+      ledgerColumns, ledgerQuery, accountLedgerPage })`);
 }
 
 test('两页使用相同的手续费、时间与导出规则', () => {
@@ -116,4 +120,17 @@ test('商户流水筛选、导出和列表共用类型文字、UTC+8 与手续�
   const [cny] = merchant.merchantAccountLedgers['merchant-collect-account'].data.CNY;
   assert.equal(merchant.merchantLedgerRecord(cny).fee, '0.00');
   assert.equal(merchant.merchantLedgerCsv(Array(12).fill(cny)).split('\r\n').length, 13);
+});
+
+
+test('后台流水重绘时继续显示应用中的查询条件', () => {
+  const api = ledgerApi(source[1]);
+  Object.assign(api.ledgerQuery, {
+    platformOrder: 'BP-DEMO-DF', type: '代付', start: '2026-08-18T01:12:36',
+  });
+  const view = api.accountLedgerPage('payout-record');
+  assert.match(view, /name="platformOrder"[^>]+value="BP-DEMO-DF"/);
+  assert.match(view, /<option selected>代付<\/option>/);
+  assert.match(view, /name="start"[^>]+value="2026-08-18T01:12:36"/);
+  assert.match(view, /共 1 条/);
 });
