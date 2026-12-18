@@ -7,7 +7,8 @@
     ["ADMIN", "后台"],
     ["MERCHANT", "商户"],
     ["ADDRESS", "地址池"],
-    ["BEAUTY_MERCHANT", "美人桥商户端"]
+    ["BEAUTY_MERCHANT", "美人桥商户端"],
+    ["BEAUTY_H5_MERCHANT", "美人桥H5商户端"]
   ],
   "nav": {
     "ADMIN": [
@@ -246,16 +247,36 @@
           { "id": "beauty-risk-library", "title": "骗子库", "doc": "美人桥骗子库-demo", "boot": "library", "badge": "NEW", "req": ["BP-REQ-018"] }
         ]
       }
+    ],
+    "BEAUTY_H5_MERCHANT": [
+      {
+        "label": "美人桥H5商户端",
+        "items": [
+          { "id": "beauty-h5", "title": "钱包", "icon": "wallet", "mobile": "wallet", "doc": "美人桥商户钱包-demo", "boot": "home", "req": ["BP-REQ-017", "BP-REQ-020"] },
+          { "id": "beauty-h5-orders", "title": "订单", "icon": "order", "mobile": "orders", "doc": "美人桥商户端订单列表-demo", "boot": "", "req": ["BP-REQ-011", "BP-REQ-012", "BP-REQ-020"] },
+          { "id": "beauty-h5-records", "title": "记录", "icon": "history", "mobile": "wallet", "doc": "美人桥商户钱包-demo", "boot": "records", "req": ["BP-REQ-017", "BP-REQ-020"] },
+          { "id": "beauty-h5-risk", "title": "骗子库", "icon": "shield", "mobile": "risk", "doc": "美人桥骗子库-demo", "boot": "library", "req": ["BP-REQ-018", "BP-REQ-020"] },
+          { "id": "beauty-h5-me", "title": "我的", "icon": "person", "mobile": "wallet", "doc": "美人桥商户钱包-demo", "boot": "home", "req": ["BP-REQ-011", "BP-REQ-020"] }
+        ]
+      }
     ]
   },
   "pages": [
+    {
+      "id": "BP-REQ-020",
+      "title": "美人桥商户端移动 H5",
+      "summary": "端口切换新增美人桥H5商户端。复用原商户端业务页面，保留钱包、订单、记录、骗子库和账户入口。",
+      "moduleCodes": ["BEAUTY_H5_MERCHANT"],
+      "doc": "美人桥商户钱包-demo"
+    },
     {
       "id": "BP-REQ-018",
       "title": "美人桥骗子库",
       "summary": "商户查询所有商户已审核通报，填写APPID提交事件和证据；新建、补充及公开内容修改分别审核，支持同APPID相关通报、风险等级、预警、图片隐私处理及操作记录。",
       "moduleCodes": [
         "ADMIN",
-        "BEAUTY_MERCHANT"
+        "BEAUTY_MERCHANT",
+        "BEAUTY_H5_MERCHANT"
       ],
       "doc": "美人桥骗子库-demo"
     },
@@ -333,14 +354,14 @@
       "id": "BP-REQ-011",
       "title": "美人桥商户端订单列表骨架",
       "summary": "新增美人桥商户端独立入口，复刻订单列表、筛选、添加编辑与分页；修改密码、备用网址和我的工单仅保留导航位置。",
-      "moduleCodes": ["BEAUTY_MERCHANT"],
+      "moduleCodes": ["BEAUTY_MERCHANT", "BEAUTY_H5_MERCHANT"],
       "doc": "美人桥商户端订单列表-demo"
     },
     {
       "id": "BP-REQ-012",
       "title": "美人桥 TRX 充值并上分 CNY",
       "summary": "美人桥商户创建充值订单增加 TRX；TRX 与 USDT 一样由商户填写充值数量，系统读取并锁定美人桥订单管理页维护的 TRX/CNY 默认汇率，计算应上分 CNY。TRX 未启用默认汇率时禁止下单；USDT 未启用默认汇率时可回退线上 USDT/CNY。TRX 到账后直接上分 CNY，不经过 USDT 中转。",
-      "moduleCodes": ["ADMIN", "BEAUTY_MERCHANT"],
+      "moduleCodes": ["ADMIN", "BEAUTY_MERCHANT", "BEAUTY_H5_MERCHANT"],
       "doc": "美人桥商户端订单列表-demo"
     },
     {
@@ -377,7 +398,8 @@
       "summary": "第一期仅USDT原币充值、余额、记录与后台取消；按通道商回调自动入账；USDT充值不收手续费，实际收款全额入账；TRX充值、兑换及汇率配置延期。 钱包余额支持USDT扣款上分，沿用现有CNY计算和机器人流程；机器人失败自动原额退回，结果不明保留扣款等待最终结果。",
       "moduleCodes": [
         "ADMIN",
-        "BEAUTY_MERCHANT"
+        "BEAUTY_MERCHANT",
+        "BEAUTY_H5_MERCHANT"
       ],
       "doc": "美人桥商户钱包-demo"
     },

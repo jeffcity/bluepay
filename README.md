@@ -7,11 +7,20 @@
 ## 本地使用
 
 ```bash
+npm ci
 npm run build
 npm run check
 ```
 
 构建后打开根目录 `index.html`，即可查看统一 Demo 入口。
+
+## 美人桥 H5 评审
+
+构建后运行 `python3 -m http.server 8788 --bind 127.0.0.1 --directory dist`，打开[钱包首页](http://127.0.0.1:8788/index.html#beauty-h5)。桌面端可以切换预览宽度，触屏设备按实际宽度展示。
+
+移动端复用原有页面，使用 Vue 3、VueUse 和 Arco Design Vue，沿用 [SnowAdmin](https://github.com/imwangfan/SnowAdmin) 的设备断点和抽屉布局。构建时将依赖打包进统一入口。
+
+公开版使用脱敏测试快照。商户、归属、订单编号均已替换，保留金额、状态和跨页关联。账户验证、钱包操作、订单处理和骗子库审核仅用于浏览器内演示。请勿输入真实凭据或发起实际转账。
 
 ## 评审与交付
 
@@ -24,6 +33,7 @@ npm run check
 
 - `src/pages/`：按业务页面维护的正式 Demo 源文件；后续需求优先更新既有页面，不按需求复制同一页面
 - `src/catalog/project.json`：页面、后台归属和源文件清单
+- `src/h5/` 和 `src/admin/` 分别提供移动端适配和后台测试数据
 - `src/shell/index.template.html`：统一 Demo 入口母板
 - `scripts/`：构建与完整性检查
 - `test/`：项目结构和构建测试
@@ -35,6 +45,7 @@ npm run check
 - 商户
 - 地址池
 - 美人桥商户端
+- [美人桥H5商户端](index.html#beauty-h5)
 
 新需求仍在上级产品资料库中按完整需求包维护；页面变更直接合入本仓库中对应的既有业务页面，不复制需求专属 Demo。
 

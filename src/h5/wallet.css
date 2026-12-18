@@ -1,0 +1,114 @@
+.page-head {display:none}
+#app {padding:0; color:var(--ink);background:var(--peach)}
+body:is([data-view=home],[data-view=me]) #app{display:flex;flex-direction:column;min-height:calc(100dvh - var(--tabs-h))!important}
+.wallet-hero {padding:clamp(24px,3.6vh,36px) var(--gutter) 27px}
+.wallet-hero h1 {font-size:27px;line-height:1.2;letter-spacing:-.7px;font-weight:800}
+.wallet-hero button, .wallet-sheet button {padding:0;background:none;color:inherit;border:0}
+.wallet-hero button:active,.wallet-sheet button:active {opacity:.75}
+.bridge-card {
+  container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:376/237;margin-top:clamp(22px,3.7vh,35px);
+  background:radial-gradient(120% 90% at 88% 12%,#ffecde61,transparent 58%),linear-gradient(135deg,#eaa87f,#e0895b 48%,#cf6d3c);
+  color:white;border-radius:16px;box-shadow:0 17px 30px -13px #51251165;
+}
+.bridge-card:before,.bridge-stripe {content:"";position:absolute;inset:0 auto 0 0;width:78%;z-index:-1;clip-path:polygon(0 0,100% 0,68% 100%,0 100%);background:linear-gradient(150deg,#33150c,#051a20)}
+.bridge-stripe{inset:58.5% 0 auto;width:100%;height:8%;clip-path:none;background:linear-gradient(90deg,#fff6,#ffffff3d 44%,#ffffff19 64%,transparent 80%)}
+.bridge-mark,.bridge-id,.bridge-unit,#balanceToggle{position:absolute;display:flex;align-items:center}
+.bridge-card .bridge-mark {left:5%;top:9.5%;gap:min(1.9cqw,8px);font-size:min(6.8cqw,27px);line-height:1.25;letter-spacing:-.02em}
+.bridge-card .bridge-mark svg {width:min(11.5cqw,43px);color:#ef935b}
+.bridge-mark b {transform:skewX(-11deg);font-weight:900;-webkit-text-stroke:.6px}
+.bridge-card #balanceToggle {
+  right:4.2%;top:6.6%;min-height:44px;height:20%;max-width:54%;padding:0 2.2cqw;gap:1.4cqw;
+  background:var(--paper);color:var(--ink);font-size:min(5cqw,21px);border-radius:11px;
+  box-shadow:0 4px 8px #28130921;font-variant-numeric:tabular-nums;line-height:1.12;white-space:nowrap;
+}
+#balanceToggle .balance-unit {font-size:clamp(10px,3.2cqw,13px);font-weight:700;letter-spacing:.01em}
+#balanceToggle span {display:grid;color:#9c8477}
+#balanceToggle svg {width:clamp(16px,5.5cqw,22px);height:auto;stroke-width:2}
+/* Long balances have their own line above the stripe, clear of the wordmark. */
+.bridge-card #balanceToggle.long-amount {top:31%;max-width:91%;font-size:min(4.8cqw,19px)}
+.bridge-frozen {
+  position:absolute;left:5%;top:38%;display:flex;gap:5px;align-items:center;
+  font-size:clamp(12px,3.65cqw,15px);font-weight:500;line-height:1.4;
+  font-variant-numeric:tabular-nums;color:#fff3ed;white-space:nowrap;
+}
+.bridge-frozen svg {width:1.12em;height:1.12em;stroke-width:2;color:#ffc395}
+.bridge-frozen strong {font-weight:700}
+#balanceToggle.long-amount + .bridge-frozen {
+  left:auto;right:4.2%;top:12%;background:#211815db;border-radius:9px;padding:4px 7px;
+  font-size:clamp(11px,3.3cqw,13px)
+}
+.bridge-id {left:5%;bottom:10%;align-items:flex-start;flex-direction:column;max-width:48%;font-size:clamp(12px,3.5vw,16px);line-height:1.5}
+.bridge-id>* {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bridge-id span {font-size:.94em;letter-spacing:.035em;color:#ffffffdf}
+.bridge-card .bridge-unit {
+  right:4.2%;bottom:calc(15% - 22px);min-height:44px;gap:7px;padding-inline:4px;
+  color:white;font:italic 900 clamp(20px,6.8cqw,27px)/1.25 system-ui,sans-serif;
+  letter-spacing:-.04em;text-shadow:0 2px 2px #61280030;border-radius:10px
+}
+.bridge-unit svg {
+  width:clamp(19px,5.8cqw,24px);height:auto;transform:rotate(90deg);
+  border-radius:50%;background:#51200f40;stroke-width:2.5
+}
+.bridge-card .bridge-unit:focus-visible {outline-color:white}
+#walletCurrencies {display:grid;gap:10px;padding-top:4px}
+#walletCurrencies button {
+  display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;min-height:76px;
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;color:var(--ink);text-align:left
+}
+#walletCurrencies [aria-pressed=true] {background:#fcefe7;border-color:#e7b99f}
+#walletCurrencies button:active {opacity:.75}
+.currency-symbol {
+  display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;
+  background:#197c67;color:white;font:700 24px/1 system-ui,sans-serif
+}
+.currency-info {flex:1;min-width:0;overflow-wrap:anywhere}
+.currency-info strong {font-size:17px;font-weight:750}
+.currency-info small {display:block;margin-top:2px;color:#50646b;font-size:14px;font-variant-numeric:tabular-nums}
+#walletCurrencies svg {
+  width:23px;height:23px;flex:none;border-radius:50%;background:var(--rust);fill:none;
+  stroke:white;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round
+}
+.wallet-sheet {flex:1;padding:var(--gutter) var(--gutter) 28px;background:var(--paper);border-radius:26px 26px 0 0}
+.wallet-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.6vw,12px)}
+.wallet-actions button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  min-height:clamp(80px,22vw,96px);padding:12px 2px;background:var(--night);border-radius:15px;
+  color:var(--paper);font-size:clamp(14px,3.65vw,16px);font-weight:650;line-height:1.4
+}
+.wallet-actions svg {width:clamp(32px,9.3vw,41px);height:auto;pointer-events:none}
+.wallet-sheet h2 {margin:26px 0 11px;font-size:17px;line-height:1.35;font-weight:800}
+.wallet-list {border-radius:12px;background:var(--ice);overflow:hidden}
+.wallet-list button {display:flex;align-items:center;gap:clamp(12px,4.2vw,20px);width:100%;min-height:clamp(58px,8.1vh,70px);padding:10px 4.8%;font-size:17px;font-weight:500;text-align:left}
+.wallet-list button + button {border-top:1px solid #10252c18}
+.wallet-list button:active {background:#d3eaf2}
+.wallet-list button:focus-visible {outline-offset:-3px}
+.service-row span {width:12%;display:grid;place-items:center}
+.service-row span svg {width:34px;height:34px;stroke-width:1.28}
+.service-row>svg {margin-left:auto}
+.ledger-title {display:flex;align-items:center;justify-content:space-between;margin:14px 0 1px}
+.ledger-title h2 {margin:0}
+.ledger-title button {display:flex;align-items:center;font-size:13px;color:#546b73;min-height:44px}
+.ledger-title svg {width:15px;height:15px}
+.wallet-list .ledger-row {font-size:15px;min-height:73px;gap:12px;line-height:1.45}
+.ledger-row svg {width:30px;height:30px;vertical-align:middle}
+.outflow {transform:rotate(180deg)}
+.ledger-row b {margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:42%}
+.ledger-row time {white-space:nowrap}
+.ledger-row time,.ledger-row small {display:block;font-size:12px;font-weight:450;color:#566d77}
+.wallet-hint,.no-entries {font-size:13px;color:#56717b;line-height:1.65;padding:14px 0}
+.no-entries {text-align:center}
+.merchant-id {display:flex;gap:16px;align-items:center;margin-top:25px;overflow-wrap:anywhere}
+.merchant-id>span {flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:19px;background:linear-gradient(145deg,#32140c,#09181d);color:#ef935b}
+.merchant-id strong {font-size:20px}
+.merchant-id p {color:#67584f;font-size:14px}
+.port-switch {display:flex;align-items:center;justify-content:space-between;font-weight:600;margin-top:22px}
+.port-switch select,.wallet-sheet .control {font-size:16px;min-height:44px;color:var(--ink);background:var(--ice);padding:0 10px;border:0;border-radius:10px}
+.port-switch select {min-width:44%;max-width:66%}
+body:has(#modalShade:not([hidden])) .mrq-tabs {visibility:hidden}
+html.bp-embed body:has(#modalShade:not([hidden])) {overflow:hidden!important}
+@media(max-width:360px){
+  .bridge-card .bridge-mark {top:12%}
+  .wallet-list .ledger-row {gap:7px;padding-inline:11px;font-size:14px}
+  .ledger-row time {font-size:11px}
+  .service-row span svg {width:29px;height:29px}
+}

@@ -1,0 +1,228 @@
+/* Wallet content screens. The desktop and administrative wallet share the original document. */
+body:is([data-view=records],[data-view=topup],[data-view=receipt]) .page-head { display:none }
+body:is([data-view=records],[data-view=topup],[data-view=receipt]) #app {
+  padding:0; background:var(--peach); color:var(--ink);
+}
+.wv-head {
+  display:flex; align-items:center; gap:8px;
+  padding:26px var(--gutter) 22px;
+}
+.wv-head h1 {
+  flex:none; color:var(--ink); font-size:27px; font-weight:800;
+  letter-spacing:-.7px; line-height:1.25;
+}
+.wv-head span {
+  margin-left:auto; max-width:46%; white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; font-size:13px; font-weight:600;
+}
+.wv-head .back {
+  width:44px; height:44px; display:grid; place-items:center; color:var(--night);
+  margin:-5px 0 -5px -12px; padding:0;
+}
+.wv-sheet.card {
+  padding:var(--gutter); border:0; border-radius:30px;
+  background:var(--paper); box-shadow:none; color:var(--ink);
+}
+.wv-sheet + .demo-tools {
+  margin:8px var(--gutter) 0; padding:0; border:0; background:none;
+}
+.wv-sheet + .demo-tools summary {
+  line-height:44px; color:#604d44; font-size:13px;
+}
+.wv-sheet + .demo-tools .control {
+  min-height:44px; border:0; border-radius:12px; padding-inline:10px;
+  font-size:16px; background:var(--paper); color:var(--night);
+}
+.wv-sheet + .demo-tools .tools-body { padding:0 0 16px }
+.wv-sheet .card-title { font-size:21px; line-height:1.35; margin-bottom:12px }
+.wv-sheet .card-title::before { display:none }
+
+:is(.wv-sheet,#modalShade) {
+  --wv-rule:#d7e6e9; --wv-sub:#4d676e; --wv-accent:#a44220;
+  color:var(--ink); font-variant-numeric:tabular-nums;
+}
+:is(.wv-sheet,#modalShade) .btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:46px; color:var(--ink); background:var(--ice);
+  padding:8px 14px; border:0; border-radius:15px; font-weight:650; font-size:15px;
+}
+:is(.wv-sheet,#modalShade) .btn.primary {
+  background:var(--night); color:var(--paper);
+}
+:is(.wv-sheet,#modalShade) .btn:disabled { opacity:.45 }
+:is(.wv-sheet,#modalShade) .btn:not(:disabled):active { opacity:.72 }
+:is(.wv-sheet,#modalShade) .small { color:var(--wv-sub); font-size:13px; line-height:1.5 }
+:is(.wv-sheet,#modalShade) .pill {
+  display:inline-block; padding:4px 10px; border-radius:20px; color:#894126;
+  background:#fce5d8; font-size:12px; font-weight:650; line-height:1.35;
+}
+:is(.wv-sheet,#modalShade) .pill.success { color:#116052; background:#daf3ed }
+:is(.wv-sheet,#modalShade) .pill:is(.failed,.cancelled,.refunded) { color:#843645; background:#f8e6e6 }
+:is(.wv-sheet,#modalShade) :is(button,input,select,summary):focus-visible {
+  outline:2px solid var(--rust); outline-offset:2px;
+}
+
+/* Search, filters and record list. */
+.wv-sheet .wallet-tabs {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 18px;
+  padding:0; border-bottom:1px solid var(--wv-rule); gap:0; overflow:visible;
+}
+.wv-sheet .tab {
+  min-height:44px; font-size:clamp(14px,3.9vw,16px); font-weight:600;
+  padding:0 2px 6px; color:var(--wv-sub); border-radius:0;
+}
+.wv-sheet .tab.active {
+  color:var(--wv-accent); background:transparent; box-shadow:inset 0 -3px var(--rust);
+  font-weight:800;
+}
+.wv-sheet .filters {
+  display:grid; grid-template-columns:minmax(0,1fr) 44px auto; gap:0;
+  align-items:stretch; margin:0 0 8px;
+}
+.wv-sheet .control {
+  display:block; width:100%; max-width:none; height:46px; padding:0 12px;
+  border:1px solid var(--wv-rule); border-radius:13px; background:#fff;
+  font-size:16px; color:var(--ink);
+}
+.wv-sheet #searchInput {
+  border-radius:14px 0 0 14px; border:0; background:var(--ice);
+  padding:0 0 0 14px; min-width:0;
+}
+.wv-sheet #searchInput::placeholder { color:var(--wv-sub); font-size:14px }
+.wv-sheet #queryRecords {
+  border-radius:0 14px 14px 0; padding:0; background:var(--ice); color:var(--ink);
+}
+.wv-sheet .wv-filter {
+  display:flex; align-items:center; justify-content:center; gap:5px; padding:0 6px;
+  background:none; border:0; color:var(--ink); font-size:14px; font-weight:650;
+  margin-left:8px;
+}
+.wv-sheet .wv-filter[aria-expanded=true] { color:var(--rust) }
+.wv-sheet .filters svg { width:20px; height:20px }
+.wv-options {
+  grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px; margin-top:10px;
+}
+.wv-options .control { font-size:14px; padding-inline:8px }
+.wv-options #resetFilters:nth-child(odd) { grid-column:1/-1 }
+.wv-item { padding:20px 0 12px; border-bottom:1px solid var(--wv-rule) }
+.wv-line {
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  font-size:14px; line-height:1.45; color:var(--wv-sub); padding:3px 0;
+}
+.wv-item header { color:var(--ink); font-size:16px; margin-bottom:7px }
+.wv-item header .pill { flex:none }
+.wv-item header strong:first-child { font-size:clamp(13px, 3.9vw, 16px); letter-spacing:-.02em }
+.wv-item .wv-line > span:first-child { flex:none }
+@media (max-width:350px) {
+  .wv-item header { flex-wrap:wrap; gap:6px }
+  .wv-item header .pill { padding-inline:7px }
+  .wv-item b { font-size:13px }
+}
+.wv-item b,.wv-item strong { min-width:0; overflow-wrap:anywhere }
+.wv-item b { font-weight:600; color:var(--ink); text-align:right }
+.wv-item strong:last-child { text-align:right }
+.wv-item .positive { color:#10715e }
+.wv-item .negative { color:var(--rust) }
+.wv-item footer { font-size:13px; padding:2px 0 0; min-height:38px }
+.wv-item .link {
+  display:flex; align-items:center; gap:2px; min-height:44px;
+  padding:0 0 0 12px; color:var(--rust); font-size:14px; font-weight:700;
+}
+.wv-item .link svg { width:16px; height:16px }
+.wv-empty { text-align:center; color:var(--wv-sub); padding:58px 0 }
+.wv-sheet .wv-pager {
+  gap:8px; margin:16px 0 0; flex-wrap:wrap;
+}
+.wv-pager > div { display:flex; align-items:center; gap:10px; margin-left:auto }
+.wv-pager .btn { min-height:44px; font-size:14px; padding:6px 10px }
+
+/* Top-up flow and shared credit / order details. */
+.wv-sheet .form-layout { display:block }
+.wv-sheet .balance-note {
+  color:var(--ink); font-size:15px; font-weight:650; margin-bottom:18px;
+  overflow-wrap:anywhere;
+}
+:is(.wv-sheet,#modalShade) .form-row { margin:0 0 16px }
+:is(.wv-sheet,#modalShade) .form-row label { font-size:15px; margin:0 0 7px }
+:is(.wv-sheet,#modalShade) .input-unit {
+  border:1px solid var(--wv-rule); background:#fff; border-radius:14px;
+}
+:is(.wv-sheet,#modalShade) .input-unit:focus-within {
+  outline:2px solid var(--rust); outline-offset:1px;
+}
+:is(.wv-sheet,#modalShade) .input-unit input {
+  height:54px; min-width:0; font-size:22px; font-weight:650; padding:0 0 0 14px;
+  background:transparent; outline:none;
+}
+:is(.wv-sheet,#modalShade) .input-unit input::placeholder {
+  font-size:16px; font-weight:400; color:var(--wv-sub);
+}
+:is(.wv-sheet,#modalShade) .input-unit span { font-size:14px; color:var(--ink); padding:0 12px }
+:is(.wv-sheet,#modalShade) .input-unit + p { margin-top:6px }
+:is(.wv-sheet,#modalShade) .summary {
+  padding:14px; border-radius:18px; border:0; background:var(--ice); font-size:14px;
+}
+:is(.wv-sheet,#modalShade) .notice {
+  margin:14px 0; background:transparent; color:var(--wv-sub); font-size:14px;
+  padding:0; line-height:1.55;
+}
+:is(.wv-sheet,#modalShade) .kv {
+  display:flex; justify-content:space-between; align-items:baseline;
+  gap:10px; padding:6px 0; color:var(--wv-sub); font-size:14px; line-height:1.5;
+}
+:is(.wv-sheet,#modalShade) .kv > span { flex:none }
+:is(.wv-sheet,#modalShade) .kv strong { min-width:0; overflow-wrap:anywhere; font-weight:600 }
+:is(.wv-sheet,#modalShade) .kv.big {
+  border-top:1px solid #c8dce1; padding-top:13px; margin-top:8px; font-weight:650;
+}
+:is(.wv-sheet,#modalShade) .kv.big strong {
+  color:var(--wv-accent); font-weight:800; font-size:clamp(17px,5vw,21px); line-height:1.3;
+}
+:is(.wv-sheet,#modalShade) .actions { display:flex; gap:10px; margin-top:20px }
+:is(.wv-sheet,#modalShade) .actions .btn { min-height:50px; padding:8px 12px; flex:1 }
+:is(.wv-sheet,#modalShade) .actions .btn.primary { flex:2 }
+:is(.wv-sheet,#modalShade) .error-text { min-height:0; margin:8px 0; font-size:14px }
+:is(.wv-sheet,#modalShade) .error-text:empty { margin:0 }
+.wv-sheet .progress {
+  padding:0 0 15px; gap:6px 12px; color:var(--wv-sub); line-height:1.5; font-size:13px;
+}
+.wv-sheet .progress strong { color:var(--wv-accent) }
+:is(.wv-sheet,#modalShade) .receipt {
+  border:0; border-radius:20px; padding:16px; background:var(--ice); margin-top:18px;
+}
+:is(.wv-sheet,#modalShade) .collection-layout { display:block }
+:is(.wv-sheet,#modalShade) .collection-qr svg { margin:0 auto; border:0; border-radius:10px }
+:is(.wv-sheet,#modalShade) .collection-address { margin-top:18px }
+:is(.wv-sheet,#modalShade) .collection-address code {
+  font-size:15px; font-weight:600; line-height:1.5; user-select:all; -webkit-user-select:all;
+}
+:is(.wv-sheet,#modalShade) .collection-address .btn {
+  background:var(--night); color:var(--paper); width:100%;
+}
+:is(.wv-sheet,#modalShade) .collection-note { border-color:#c8dce1; color:#82412b }
+
+/* Wallet modal is reused for credit entry, top-up receipts and credit result logs. */
+#modalShade {
+  padding:0; background:rgb(9 24 29 / 42%); place-items:end center;
+  grid-template-columns:minmax(0,1fr); z-index:120;
+}
+#modalShade .modal {
+  width:100%; max-height:92vh; max-height:92dvh; padding:0 var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  border-radius:28px 28px 0 0; background:var(--paper); box-shadow:none; overscroll-behavior:contain;
+}
+#modalShade .modal-header {
+  position:sticky; top:0; z-index:1; padding:16px 0 10px; margin:0 0 4px;
+  background:var(--paper);
+}
+#modalShade .modal-header h2 { font-size:21px; font-weight:800; color:var(--ink) }
+#modalShade .close {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  font-size:25px; color:var(--ink); line-height:1; padding:0; background:var(--ice);
+}
+#modalShade .credit-identity { margin-bottom:18px }
+#modalShade .credit-log { font-size:13px; color:var(--wv-sub); padding:0 }
+#modalShade .credit-demo { border-top:1px solid var(--wv-rule); margin-top:14px; padding:0 }
+#modalShade .credit-demo summary { color:var(--wv-sub); font-size:14px; line-height:46px }
+#modalShade .credit-demo .btn { flex:1 0 auto; min-height:44px; font-size:14px }
+#modalShade ~ #toast { z-index:130; width:max-content; max-width:90%; text-align:center }

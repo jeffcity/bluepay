@@ -79,9 +79,41 @@
     .workspace{min-height:0;position:relative}
     .frame-wrap{position:absolute;inset:0;overflow:hidden;background:var(--surface)}
     iframe{width:100%;height:100%;display:block;border:0;background:var(--surface)}
+    .empty[hidden],.frame-wrap[hidden]{display:none}
     .empty{height:100%;display:grid;place-items:center;padding:24px;color:var(--muted);background:var(--canvas);font-size:14px;text-align:center}
     .toast{position:fixed;right:18px;bottom:18px;z-index:100;padding:10px 13px;border-radius:8px;color:#fff;background:#30394b;box-shadow:0 10px 24px rgba(20,28,44,.22);font-size:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.18s ease}
     .toast.show{opacity:1;transform:none}
+    .beauty-h5-mode .body{display:block}
+    .beauty-h5-mode .side{display:none}
+    .beauty-h5-mode .workspace{height:100%;display:grid;place-items:center;background:#edeff2}
+    .beauty-h5-mode .frame-wrap{position:relative;inset:auto;width:min(430px,100%);height:min(932px,calc(100% - 32px));border-radius:24px;box-shadow:0 12px 42px #18252d18,0 0 0 1px #2732340c}
+    .beauty-h5-mode iframe{background:#f7e3d7}
+    @media(max-width:800px){
+      .topbar{padding:0 6px}
+      .brand{margin-right:8px}
+      .nav-btn{padding:0 10px;min-width:52px}
+    }
+    @media(max-width:700px){
+      .beauty-h5-mode .brand{display:none}
+      .beauty-h5-mode .app{grid-template-rows:46px minmax(0,1fr)}
+      .beauty-h5-mode .topbar{padding:0}
+      .beauty-h5-mode .main-nav{width:100%;justify-content:space-evenly;gap:0}
+      .beauty-h5-mode .nav-btn{font-size:clamp(10px,2.8vw,13px);min-width:0;padding:0 .6vw}
+      .beauty-h5-mode .frame-wrap{height:100%;border-radius:0}
+    }
+    .h5-size{display:none}
+    @media(min-width:769px) and (pointer:fine){
+      .beauty-h5-mode .h5-size{display:block;margin-left:auto;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:6px 9px;font-family:inherit;font-weight:600;font-size:13px;max-width:140px}
+      .beauty-h5-mode .workspace .frame-wrap{width:min(var(--preview-width,430px),100%)}
+    }
+    @media(max-width:768px){
+      .beauty-h5-mode .frame-wrap{width:100%;height:100%;border-radius:0}
+    }
+    @media(pointer:coarse){
+      .beauty-h5-mode .app{grid-template-rows:minmax(0,1fr)}
+      .beauty-h5-mode .topbar{display:none}
+      .beauty-h5-mode .frame-wrap{width:100%;height:100%;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(#f7e3d7 50%,#f8fdff 50%)}
+    }
     @media(max-width:900px){.body{grid-template-columns:180px minmax(0,1fr)}.side-btn{font-size:12px;padding:9px 12px 9px 20px}}
     @media(max-width:600px){.topbar{padding:0 12px}.brand{margin-right:12px;font-size:18px}.nav-btn{min-width:64px;padding:0 12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -92,6 +124,14 @@
     <header class="topbar">
       <div class="brand"><span class="brand-mark">BP</span><span id="projectName">Bluepay</span></div>
       <nav class="main-nav" id="mainNav" aria-label="端分类"></nav>
+      <select class="h5-size" id="h5Size" aria-label="H5 预览宽度">
+        <option value="430px">手机 · 430</option>
+        <option value="390px">手机 · 390</option>
+        <option value="375px">手机 · 375</option>
+        <option value="320px">手机 · 320</option>
+        <option value="820px">平板 · 820</option>
+        <option value="100%">自适应</option>
+      </select>
       <div class="merchant-crumb" id="merchantCrumb" aria-label="面包屑"></div>
     </header>
     <div class="body">
@@ -107,6 +147,9 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
+    globalThis.BEAUTY_ADMIN_DATA=__BEAUTY_ADMIN_DATA__;
+    const H5=__H5__;
+    const h5State={};
     const PROJECT=__PROJECT__;
     const MODULES=__MODULES__;
     const NAV=__NAV__;
@@ -119,6 +162,9 @@
     const merchantCrumb=document.getElementById("merchantCrumb");
     let frame=document.getElementById("demoFrame");
     const frameWrap=document.getElementById("frameWrap");
+    document.getElementById("h5Size").addEventListener("change",event=>{
+      frameWrap.style.setProperty("--preview-width",event.target.value);
+    });
     const emptyState=document.getElementById("emptyState");
     const toast=document.getElementById("toast");
     let currentModuleCode=MODULES[0]?.[0]||"";
@@ -145,6 +191,7 @@
     }
     function renderNav(){
       const merchant=currentModuleCode==="MERCHANT";
+      document.body.classList.toggle("beauty-h5-mode",currentModuleCode==="BEAUTY_H5_MERCHANT");
       const beautyMerchant=currentModuleCode==="BEAUTY_MERCHANT";
       document.body.classList.toggle("merchant-reference-mode",merchant);
       side.classList.toggle("merchant-reference",merchant);
@@ -215,12 +262,50 @@
         return '<div class="side-group"><div class="side-group-title">'+escapeHtml(group.label)+'</div>'+buttons+'</div>';
       }).join("");
     }
-    function buildSrcdoc(item){
+    // Use the regular page lifecycle and existing merchant business logic for H5.
+    const recordRoutes = {
+      credits: "beauty-h5-records?tab=points",
+      ledger: "beauty-h5-records?tab=ledger",
+      topups: "beauty-h5-records"
+    };
+    function setRecordRoute(tab) {
+      if (currentPageId !== "beauty-h5-records") return;
+      const hash = "#" + (recordRoutes[tab] || recordRoutes.topups);
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+    }
+    function mobileContext(){
+      // Let the originating iframe finish its click before replacing that document.
+      const origin=frame;
+      const navigate=callback=>setTimeout(()=>{ if(frame===origin) callback(); },0);
+      return {
+        state:h5State, testData:H5.testData, setRecordRoute, modules:MODULES, items:flatNav("BEAUTY_H5_MERCHANT"),
+        accountLinks:NAV.BEAUTY_MERCHANT.flatMap(g=>g.items).filter(item=>item.static),
+        switchModule:code=>navigate(()=>showModule(code,true)),
+        go:(id,action)=>navigate(()=>selectNavPage(id,true,action))
+      };
+    }
+    function mobileAssets(item,action){
+      if(currentModuleCode!=="BEAUTY_H5_MERCHANT") return {styles:"",scripts:""};
+      const parts=[H5.common];
+      if(item.mobile==="wallet") parts.push(H5.walletData,H5["wallet-views"]);
+      if(item.id==="beauty-h5-me") parts.push(H5.tickets,H5.account);
+      parts.push(H5[item.mobile]);
+      return {
+        base:"<style>"+H5.baseStyles+"</style>",
+        styles:"<style>"+[...parts,H5.snow].map(part=>part.css).join("\n")+"</style>",
+        scripts:'<script>window.mrqH5=parent.mobileContext();window.mrqH5.action='+JSON.stringify(action||"")+';\n'+
+          [H5.common,H5.snow,...parts.slice(1)].map(part=>part.js).join("\n;\n")+'<\/script>'
+      };
+    }
+    function buildSrcdoc(item,action){
       const html=DOCUMENTS[item.doc];
       if(!html) return "<p>缺少页面源："+escapeHtml(item.doc)+"</p>";
       const boot=item.boot||"";
+      const adminBootstrap = currentModuleCode==="ADMIN" &&
+        ["美人桥订单管理-demo","美人桥商户钱包-demo","美人桥统计报表-demo"].includes(item.doc)
+        ? "window.__MRQ_ADMIN__=parent.BEAUTY_ADMIN_DATA;" : "";
       const inject=`<!doctype html><html><head><meta charset="utf-8">
-<script>window.__BP_EMBED__=true;window.__BP_SURFACE__=${JSON.stringify(currentModuleCode)};window.__BP_BOOT__=${JSON.stringify(boot)};window.__BP_PAGE_ID__=${JSON.stringify(item.id)};<\/script>
+<script>window.__BP_EMBED__=true;window.__BP_SURFACE__=${JSON.stringify(currentModuleCode)};window.__BP_BOOT__=${JSON.stringify(boot)};window.__BP_PAGE_ID__=${JSON.stringify(item.id)};${adminBootstrap}<\/script>
 <style id="bp-embed-chrome">
 html.bp-embed .sidebar,
 html.bp-embed aside.rail,
@@ -260,8 +345,9 @@ html.bp-embed button[onclick*="switchSystem"]{display:none!important}
       if(bodyMatch){
         const headMatch=html.match(/<head[^>]*>([\s\S]*)<\/head>/i);
         const headInner=headMatch?headMatch[1]:"";
-        return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">${headInner}
-<script>window.__BP_EMBED__=true;window.__BP_SURFACE__=${JSON.stringify(currentModuleCode)};window.__BP_BOOT__=${JSON.stringify(boot)};window.__BP_PAGE_ID__=${JSON.stringify(item.id)};<\/script>
+        const mobile=mobileAssets(item,action);
+        return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">${mobile.base||""}${headInner}
+<script>window.__BP_EMBED__=true;window.__BP_SURFACE__=${JSON.stringify(currentModuleCode)};window.__BP_BOOT__=${JSON.stringify(boot)};window.__BP_PAGE_ID__=${JSON.stringify(item.id)};${adminBootstrap}<\/script>
 <style id="bp-embed-chrome">
 html.bp-embed .sidebar,
 html.bp-embed aside.rail,
@@ -285,11 +371,11 @@ html.bp-embed button[onclick*="switchSystem"],
 html.bp-embed .sys-badge{display:none!important}
 </style>
 <script>(function(){function m(){document.documentElement.classList.add("bp-embed");}m();document.addEventListener("DOMContentLoaded",m);})();<\/script>
-</head><body>${bodyMatch[1]}</body></html>`;
+${mobile.styles}</head><body>${bodyMatch[1]}${mobile.scripts}</body></html>`;
       }
       return inject+body+"</body></html>";
     }
-    function selectNavPage(pageId, updateHash){
+    function selectNavPage(pageId, updateHash, action){
       const found=findPage(pageId);
       if(!found) return;
       const item=found.item;
@@ -310,9 +396,10 @@ html.bp-embed .sys-badge{display:none!important}
       previous.replaceWith(frame);
       frame.title=item.title;
       const embedded=frame.contentDocument;
-      embedded.open();embedded.write(buildSrcdoc(item));embedded.close();
-      if(updateHash && location.hash!=="#"+item.id) history.replaceState(null,"","#"+item.id);
       renderNav();
+      embedded.open();embedded.write(buildSrcdoc(item,action));embedded.close();
+      if(updateHash && item.id==="beauty-h5-records") setRecordRoute(action);
+      else if(updateHash && location.hash!=="#"+item.id) history.replaceState(null,"","#"+item.id);
       renderSide();
     }
     function showModule(code, updateHash){
@@ -352,13 +439,16 @@ html.bp-embed .sys-badge{display:none!important}
       if(!button)return;
       selectNavPage(button.dataset.page, true);
     });
-    addEventListener("hashchange",function(){
+    function openHash() {
       const id=location.hash.slice(1);
-      if(findPage(id)) selectNavPage(id, false);
-    });
-    const initial=location.hash.slice(1);
-    if(findPage(initial)) selectNavPage(initial, false);
-    else showModule(currentModuleCode, false);
+      const tab=Object.keys(recordRoutes).find(key=>recordRoutes[key]===id);
+      const page=tab ? "beauty-h5-records" : id;
+      if(!findPage(page)) return false;
+      selectNavPage(page, false, tab);
+      return true;
+    }
+    addEventListener("hashchange",openHash);
+    if(!openHash()) showModule(currentModuleCode, false);
   </script>
 </body>
 </html>

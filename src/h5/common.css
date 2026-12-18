@@ -1,0 +1,23 @@
+:root {
+  --peach:#f7e3d7; --paper:#f8fdff; --ice:#e6f5fa; --ink:#10252c;
+  --rust:#ad4b27; --night:#09181d; --gutter:clamp(16px,6.28vw,32px);
+  --blue:var(--rust); --blue-dark:#81391e; --line:#d6e5ea; --muted:#62747b;
+  --text:#344b52; --canvas:var(--paper); --soft:var(--ice); --tabs-h:68px;
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
+  scrollbar-width:none; scroll-padding-bottom:var(--tabs-h);
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+body {margin:0; padding-bottom:var(--tabs-h);color:var(--ink);background:var(--paper); -webkit-tap-highlight-color:transparent}
+body.mrq-no-tabs {padding-bottom:0}
+button, input, select, textarea {font-family:inherit}
+button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible, textarea:focus-visible {outline:2px solid var(--rust);outline-offset:2px}
+.mrq-tabs {position:fixed;inset:auto 0 0;z-index:40;display:flex;align-items:stretch;justify-content:space-around;height:var(--tabs-h);background:rgba(248,253,255,.96);backdrop-filter:blur(15px);border-top:1px solid #10252c17;padding:4px 5px 6px}
+.mrq-tabs[hidden]{display:none!important}
+.mrq-tabs button {display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;padding:0;font-size:12.5px;font-weight:500;line-height:1.4;color:var(--ink)}
+.mrq-tabs svg{width:26px;height:26px}
+.mrq-tabs [aria-current]{color:var(--rust);font-weight:700}
+.mrq-tabs [aria-current] svg{stroke-width:1.9}
+body:not(.mrq-no-tabs) #toast {bottom:calc(var(--tabs-h) + 12px);pointer-events:none}
+.mrq-tabs button:active {opacity:.55}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

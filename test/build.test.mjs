@@ -91,21 +91,21 @@ test("构建生成一致的本地入口", async () => {
   assert.match(documents["美人桥订单管理-demo"], /上分金额（CNY）/);
   assert.match(documents["美人桥订单管理-demo"], /应转数量/);
   assert.match(documents["美人桥订单管理-demo"], /兑CNY汇率/);
-  assert.match(documents["美人桥订单管理-demo"], /浮动数量/);
-  assert.match(documents["美人桥订单管理-demo"], /浮动费率/);
-  assert.match(documents["美人桥订单管理-demo"], /currency:'TRX'/);
+  assert.match(documents["美人桥订单管理-demo"], /<th>上浮费用<\/th><th>产生费率<\/th>/);
+  assert.match(documents["美人桥订单管理-demo"], /<th>上分备注<\/th>/);
+  assert.match(documents["美人桥订单管理-demo"], /window\.__MRQ_ADMIN__\?\.orders/);
   assert.match(documents["美人桥订单管理-demo"], /美人桥默认汇率设置/);
   assert.match(documents["美人桥订单管理-demo"], /beautyRateSettings/);
   assert.match(documents["美人桥订单管理-demo"], /bluepay\.beauty-merchant-cny-rates\.v3/);
   assert.match(documents["美人桥订单管理-demo"], /<th>币种<\/th><th>汇率（兑 CNY）<\/th><th>默认<\/th>/);
   assert.match(documents["美人桥订单管理-demo"], /data-rate-currency="USDT"[^>]*role="switch"/);
   assert.match(documents["美人桥订单管理-demo"], /data-rate-currency="TRX"[^>]*role="switch"/);
-  assert.match(documents["美人桥订单管理-demo"], /defaultEnabled:\{USDT:true,TRX:false\}/);
+  assert.match(documents["美人桥订单管理-demo"], /defaultEnabled:\{USDT:false,TRX:true\}/);
   assert.match(documents["美人桥订单管理-demo"], /USDT 未开启默认汇率时查询线上 USDT\/CNY/);
   assert.match(documents["美人桥订单管理-demo"], /TRX 未开启默认汇率时无法创建 TRX 订单/);
   assert.doesNotMatch(documents["美人桥订单管理-demo"], /data-default-currency=|defaultCurrency|role="radio"/);
   assert.doesNotMatch(documents["美人桥订单管理-demo"], /id="rateCurrency"/);
-  assert.doesNotMatch(documents["美人桥订单管理-demo"], /<th>USDT\/CNY<\/th>|<th>上浮费用<\/th>|<th>产生费率<\/th>/);
+  assert.doesNotMatch(documents["美人桥订单管理-demo"], /<th>USDT\/CNY<\/th>|<th>浮动数量<\/th>|<th>浮动费率<\/th>/);
   assert.doesNotMatch(documents["美人桥订单管理-demo"], /应上分U|兑U汇率|1 USDT ≈[^<]*TRX/);
   assert.match(documents["美人桥订单管理-demo"], /不经过 USDT 中转/);
   assert.doesNotMatch(documents["美人桥订单管理-demo"], /统一汇率表/);
@@ -123,11 +123,11 @@ test("构建生成一致的本地入口", async () => {
   assert.match(documents["美人桥统计报表-demo"], /百分比/);
   assert.match(documents["美人桥统计报表-demo"], /同一商户同一天存在不同充值币种时按币种分行统计/);
   assert.match(documents["美人桥统计报表-demo"], /导出 Excel/);
-  assert.match(documents["美人桥统计报表-demo"], /<th>收入总额<\/th>/);
-  assert.doesNotMatch(documents["美人桥统计报表-demo"], /收入总额\(应转u\)/);
-  assert.match(documents["美人桥统计报表-demo"], /<th>TRX充值数量<\/th>/);
-  assert.match(documents["美人桥统计报表-demo"], /const ownerData=\[/);
-  assert.match(documents["美人桥统计报表-demo"], /TDEMO-TRON-ADDRESS-01/);
+  assert.match(documents["美人桥统计报表-demo"], /<th>收入总额\(应转u\)<\/th>/);
+  assert.match(documents["美人桥统计报表-demo"], /<th>收入总额\(应转TRX\)<\/th>/);
+  assert.match(documents["美人桥统计报表-demo"], /<th>人民币总金额<\/th>/);
+  assert.match(documents["美人桥统计报表-demo"], /window\.__MRQ_ADMIN__/);
+  assert.doesNotMatch(documents["美人桥统计报表-demo"], /TDEMO-TRON-ADDRESS-01/);
   assert.match(documents["美人桥统计报表-demo"], /function renderOwner\(\)/);
   assert.match(documents["美人桥统计报表-demo"], /colspan="6"/);
   assert.match(documents["美人桥统计报表-demo"], /暂无数据，可调整筛选条件后重试/);
@@ -158,7 +158,7 @@ test("构建生成一致的本地入口", async () => {
   assert.doesNotMatch(documents["美人桥商户端订单列表-demo"], /<th>USDT→CNY<\/th>|<th>上浮费用<\/th>/);
   assert.doesNotMatch(documents["美人桥商户端订单列表-demo"], /统一汇率表/);
   assert.match(documents["美人桥商户端订单列表-demo"], /data-edit/);
-  assert.match(documents["美人桥订单管理-demo"], /currency:'TRX'[^]*status:'done',credit:'done'[^]*address:'TDEMOTrx/);
+  assert.doesNotMatch(documents["美人桥订单管理-demo"], /TDEMOTrx|DEMO2026|演示商户/);
   assert.ok(documents["封禁IP管理-demo"]);
   assert.match(documents["封禁IP管理-demo"], /24 小时/);
   assert.match(documents["封禁IP管理-demo"], /Google验证码/);
@@ -317,4 +317,23 @@ test("后台默认进产品导航页且商户不串后台", async () => {
   assert.doesNotMatch(element("sideNav").innerHTML, /代收商户管理|虚拟币充值配置/);
   assert.match(element("demoFrame").contentDocument.html, /__BP_SURFACE__=\"MERCHANT\"/);
   assert.match(element("demoFrame").contentDocument.html, /m-order|__BP_BOOT__=\"m-order\"/);
+
+  const switchSurface = module => clickMain({
+    target: { closest: () => ({dataset:{module}}) }
+  });
+  switchSurface("BEAUTY_H5_MERCHANT");
+  assert.equal(location.hash, "#beauty-h5");
+  const h5 = element("demoFrame").contentDocument.html;
+  assert.match(h5, /__BP_SURFACE__="BEAUTY_H5_MERCHANT"/);
+  assert.match(h5, /class="bridge-card"/);
+  assert.match(h5, /prepareWalletView/);
+  assert.match(h5, /SnowAdmin/);
+  assert.match(h5, /arco-layout/);
+  assert.match(h5, /sn-mobile/);
+  assert.doesNotMatch(h5, /openTickets|function renderMobileOrders|function renderMobileLibrary/);
+  switchSurface("BEAUTY_MERCHANT");
+  assert.equal(location.hash, "#beauty-order-list");
+  assert.doesNotMatch(element("demoFrame").contentDocument.html, /mrq-tabs|order-sheet/);
+  switchSurface("BEAUTY_H5_MERCHANT");
+  assert.match(element("demoFrame").contentDocument.html, /mrq-tabs/);
 });
