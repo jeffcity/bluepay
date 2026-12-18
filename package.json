@@ -7,5 +7,15 @@
     "build": "node scripts/build.mjs",
     "test": "node --test",
     "check": "node --test && node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@arco-design/web-vue": "2.59.0",
+    "@vueuse/core": "13.9.0",
+    "otpauth": "9.4.1",
+    "qrcode-generator": "1.4.4",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
   }
 }

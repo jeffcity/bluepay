@@ -47,7 +47,7 @@
   <script>
     const beautyRateStorageKey='bluepay.beauty-merchant-cny-rates.v3';
     const trxCreditRule='TRX 到账后直接上分 CNY，不经过 USDT 中转';
-    const defaultBeautyRateSettings={USDT:8,TRX:.95,defaultEnabled:{USDT:true,TRX:false}};
+    const defaultBeautyRateSettings={USDT:7,TRX:.98,defaultEnabled:{USDT:false,TRX:true}};
     function loadBeautyRateSettings(){try{const saved=JSON.parse(localStorage.getItem(beautyRateStorageKey)||'{}');return {...defaultBeautyRateSettings,...saved,defaultEnabled:{...defaultBeautyRateSettings.defaultEnabled,...saved.defaultEnabled}}}catch{return {...defaultBeautyRateSettings,defaultEnabled:{...defaultBeautyRateSettings.defaultEnabled}}}}
     const beautyRateSettings=loadBeautyRateSettings();
     const methodConfig={

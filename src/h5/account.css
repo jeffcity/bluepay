@@ -1,0 +1,56 @@
+.account-panel {padding:var(--gutter);background:var(--paper);border-radius:26px 26px 0 0;min-height:calc(100dvh - 80px)}
+.account-panel .wallet-cta,.wallet-sheet .logout-link {width:100%;min-height:50px;border:0;border-radius:12px;background:var(--night);color:white;font-size:17px;font-weight:600}
+.wallet-sheet .logout-link {margin-top:24px;color:var(--rust);background:var(--ice)}
+.account-note {color:#536972;background:var(--ice);padding:15px 18px;border-radius:12px;font-size:14px;line-height:1.6;margin:0 0 20px}
+#changeSecret label{display:block;font-weight:650;margin:20px 0 0}
+#changeSecret input{display:block;padding:0 14px;height:50px;width:100%;margin:6px 0;background:white;border:1px solid var(--line);border-radius:12px;font-size:16px}
+#changeSecret [role=alert]{color:#ab3734;font-size:14px;margin:10px 0 26px}
+.backup-list {border-radius:14px;background:var(--ice)}
+.backup-list>div{display:flex;padding:8px 12px;align-items:center;gap:6px}
+.backup-list>div+div{border-top:1px solid var(--line)}
+.backup-list button {background:none;color:var(--ink);border:0;min-height:44px;min-width:44px;padding:7px}
+.backup-list .backup-entry{flex:1;text-align:left;overflow-wrap:anywhere}
+.backup-entry span{display:block;font-size:14px;user-select:all}
+.backup-entry[aria-pressed=true] strong {color:var(--rust)}
+.backup-qr {text-align:center;margin:22px 0 26px}
+.backup-qr svg {background:white;width:min(216px,90%);border-radius:12px;border:1px solid var(--line)}
+.backup-qr figcaption{margin-top:5px;font-weight:600}
+.merchant-help h3 {margin-bottom:6px;font-size:16px}
+.merchant-help p {margin-bottom:22px;color:#435b64;line-height:1.7}
+.ticket-badge {background:var(--rust);color:white;border-radius:15px;padding:0 6px;font-size:12px;line-height:20px}
+.wallet-sheet .demo-tools{margin-top:18px}
+#app:has(.account-panel){min-height:100dvh!important}
+
+#googleLoginSwitch b {font-weight:inherit}
+#googleLoginSwitch small {display:block;font-size:13px;font-weight:400;color:#50666e;margin-top:3px}
+#googleLoginSwitch i {flex:none;margin-left:auto;width:46px;height:27px;padding:3px;border-radius:20px;background:#74898f}
+#googleLoginSwitch i::before {content:"";display:block;width:21px;height:21px;border-radius:50%;background:white}
+#googleLoginSwitch[aria-checked=true] i {background:var(--rust)}
+#googleLoginSwitch[aria-checked=true] i::before {transform:translateX(19px)}
+.google-code-row {display:flex;align-items:center;gap:8px}
+.google-code-row .btn {flex:none}
+#googleDemoCode {flex:1;min-width:0;height:50px;padding:0 14px;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px;font-size:16px}
+#googleLoginError:not(:empty) {margin:8px 0;color:#ab3734;font-size:14px}
+
+.google-setup {margin:0 0 16px;text-align:center}
+.google-setup figcaption {font-size:14px;color:#435b64;line-height:1.6}
+.google-setup svg {
+  width:clamp(176px,25dvh,232px);max-width:100%;aspect-ratio:1;display:block;
+  margin:12px auto 0;border-radius:12px;outline:1px solid var(--line);shape-rendering:crispEdges
+}
+.google-key-row {display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ice);padding:10px 14px;border-radius:12px}
+#googleSetupKey {
+  color:var(--ink);font:600 16px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.04em;max-width:17.3ch;min-width:0;word-break:break-all;user-select:all;-webkit-user-select:all
+}
+#copyGoogleKey {display:flex;flex:none;align-items:center;gap:5px;min-height:44px;border:0;padding:0 2px;background:none;color:var(--rust);font-size:14px;font-weight:650}
+#copyGoogleKey svg {width:17px;height:17px}
+.google-key-row + .small {margin:7px 0 0}
+.google-demo-note {text-align:center;color:#536972;font-size:13px;margin:0}
+@media(max-width:360px){
+  .google-key-row {gap:6px;padding-inline:10px}
+  #googleSetupKey {font-size:14px}
+  #googleDemoCode {padding:0 10px}
+  #googleDemoCode::placeholder {font-size:13px}
+  #modalShade #fillDemoCode {padding-inline:10px;font-size:14px}
+}

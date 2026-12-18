@@ -1,0 +1,61 @@
+/* SnowAdmin device sizes; keep Kindred's compact navigation and palette. */
+.sn-business {min-width:0;flex:1;position:relative}
+.sn-symbol {display:grid;place-items:center}
+.sn-layout .sn-menu-button {position:absolute;right:calc(var(--gutter) - 9px);top:calc(clamp(24px,3.6vh,36px) - 6px);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--ink)}
+.sn-menu-button:active {background:#fff6}
+body[data-view=records] .sn-menu-button {top:21px}
+body[data-view=records] .wv-head span {margin-right:42px}
+body:has(#modalShade:not([hidden])) .sn-menu-button {visibility:hidden}
+.arco-drawer {background:var(--paper);color:var(--ink);border-radius:0 24px 24px 0}
+.arco-drawer .arco-drawer-header {height:75px;background:var(--peach);border:0;padding:0 22px}
+.arco-drawer .arco-drawer-title {font-size:21px;font-weight:800;color:var(--ink)}
+.arco-drawer .arco-drawer-body {padding:20px 14px}
+.arco-drawer .arco-drawer-close-btn {display:grid;place-items:center;height:44px;width:44px;top:16px;color:var(--ink)}
+.sn-list {display:grid;gap:4px}
+.sn-list h3 {margin:16px 14px 4px;font-size:13px;color:#62747b}
+.sn-list button {display:flex;align-items:center;gap:16px;width:100%;min-height:50px;border:0;padding:0 14px;border-radius:12px;background:none;color:var(--ink);font-size:16px;font-weight:550}
+.sn-list button:hover {background:var(--ice)}
+.sn-list button[aria-current] {color:var(--rust);background:var(--peach);font-weight:700}
+.sn-aside {position:sticky;top:0;height:100dvh;flex:none;width:220px;overflow:auto;padding:28px 14px;border-right:1px solid var(--line);background:var(--paper)}
+.sn-aside h2 {padding:0 14px 26px;font-size:25px;font-weight:900;font-style:italic}
+body:has(.sn-pc){--tabs-h:0px}
+@media(min-width:431px) {
+  .bridge-mark svg {width:43px}
+  .bridge-mark {gap:8px}
+  .bridge-card {max-width:422px;margin-inline:auto}
+  .wallet-hero h1 {max-width:422px;margin-inline:auto}
+  .wallet-sheet {padding-inline:max(var(--gutter),calc((100% - 440px) / 2))}
+}
+@media(min-width:576px) {
+  :root {--gutter:30px}
+  .wallet-sheet,.account-panel,.ticket-sheet,.wv-sheet.card,.order-sheet,.create-form,.create-actions,#riskApp {padding-inline:max(32px,calc((100% - 590px) / 2))}
+  .wallet-hero h1 {max-width:none}
+  .wallet-hero .bridge-card {margin-top:24px}
+  .modal-shade .modal,#modalShade .modal {max-width:560px}
+  .card-head,.create-head,.ticket-head,.wv-head,.page-head {padding-inline:max(32px,calc((100% - 590px) / 2))}
+}
+@media(min-width:769px) {
+  body[data-view=home] #app {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;background:var(--peach)}
+  body[data-view=home] .wallet-hero {position:sticky;top:0;padding:34px 26px}
+  body[data-view=home] .wallet-hero h1 {max-width:422px}
+  body[data-view=home] .wallet-sheet {border-radius:26px 0 0 26px;padding:34px 26px;min-height:calc(100dvh - var(--tabs-h))}
+  body[data-view=home] .sn-menu-button {left:calc(50% - 62px);right:auto;top:28px}
+  .sn-layout .order-sheet,.sn-layout #riskApp {padding-inline:var(--gutter)}
+  .sn-layout :is(.page-head,.card-head) {padding-inline:var(--gutter)}
+  .order-sheet #rows {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #rows .order-empty {grid-column:1/-1}
+  .order-states {justify-content:flex-start;gap:28px}
+  .sn-layout .mrq-tabs {padding-inline:12%}
+  .sn-pad .wv-head span {margin-right:0}
+  .sn-pc .wv-head span {margin-right:0}
+  .sn-pc .wallet-hero,.sn-pc .wallet-sheet {padding-top:40px}
+}
+@media(max-width:350px){
+  .bridge-mark {gap:4px;font-size:18px}
+  #balanceToggle {font-size:15px;gap:5px}
+  .wallet-hero {padding-top:23px;padding-bottom:20px}
+  .sn-layout .sn-menu-button {top:17px}
+  .wallet-sheet h2 {margin-top:20px}
+  .ledger-title h2 {margin-top:0}
+  .wv-head span {max-width:35%}
+}

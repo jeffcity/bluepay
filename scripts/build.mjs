@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { build } from "esbuild";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,18 +32,60 @@ const documents = Object.fromEntries(
     ])
   )
 );
+// Keep the self-contained offline entry. Only the H5 surface mounts these adapters.
+const h5 = {
+  testData: JSON.parse(await readFile(path.join(src, "h5/test-data.json"), "utf8")),
+  walletData: {js: await readFile(path.join(src, "h5/wallet-data.js"), "utf8"), css: ""}
+};
+for (const name of ["common", "wallet", "wallet-views", "tickets", "orders", "risk"]) {
+  const [css, js] = await Promise.all(["css", "js"].map(ext =>
+    readFile(path.join(src, "h5", name + "." + ext), "utf8")
+  ));
+  h5[name] = { css, js };
+}
+// Inline Vue and Arco only in merchant H5 frames. No CDN or external runtime.
+const bundle = await build({
+  entryPoints: {
+    snow: path.join(src, "h5/snow-layout.ts"),
+    account: path.join(src, "h5/account.js")
+  },
+  write: false, bundle: true, minify: true, format: "iife", target: "es2020",
+  outdir: path.join(root, "dist"), legalComments: "inline",
+  define: {
+    "process.env.NODE_ENV": '"production"',
+    __VUE_OPTIONS_API__: "true",
+    __VUE_PROD_DEVTOOLS__: "false",
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false"
+  }
+});
+const bundled = name => bundle.outputFiles.find(file => path.basename(file.path) === name).text;
+// Only the account frame needs the offline Authenticator and QR libraries.
+h5.account = {
+  js: bundled("account.js"),
+  css: await readFile(path.join(src, "h5/account.css"), "utf8")
+};
+const license = await readFile(path.join(src, "h5/LICENSE-SnowAdmin"), "utf8");
+h5.snow = {
+  js: "/*! SnowAdmin\n" + license + "*/\n" + bundled("snow.js"),
+  css: await readFile(path.join(src, "h5/snow-layout.css"), "utf8")
+};
+h5.baseStyles = bundled("snow.css");
+// Only the corresponding admin frames get these offline, redacted records.
+const beautyAdmin = JSON.parse(await readFile(path.join(src, "admin/beauty-test-data.json"), "utf8"));
 const template = await readFile(
   path.join(src, "shell/index.template.html"),
   "utf8"
 );
 const output = template
+  .replace("__BEAUTY_ADMIN_DATA__", () => safeJson(beautyAdmin))
+  .replace("__H5__", () => safeJson(h5))
   .replace("__PROJECT__", () => safeJson(catalog.project))
   .replace("__MODULES__", () => safeJson(catalog.modules))
   .replace("__NAV__", () => safeJson(catalog.nav || {}))
   .replace("__PAGES__", () => safeJson(catalog.pages))
   .replace("__DOCUMENTS__", () => safeJson(documents));
 
-if (/__(?:PROJECT|MODULES|NAV|PAGES|DOCUMENTS)__/.test(output)) {
+if (/__(?:PROJECT|MODULES|NAV|PAGES|DOCUMENTS|H5|BEAUTY_ADMIN_DATA)__/.test(output)) {
   throw new Error("模板占位符未完全替换");
 }
 if (/\/Users\/|file:\/\//.test(output)) {

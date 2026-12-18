@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: 22
 
+      - run: npm ci --no-audit --no-fund
+
       - name: 校验并构建 Demo
         run: npm run check
 
