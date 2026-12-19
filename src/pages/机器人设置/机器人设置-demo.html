@@ -9,6 +9,58 @@
     *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--canvas);color:var(--text);font-size:14px}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(90,157,246,.25);outline-offset:2px}.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}.sidebar{background:#f6f8fb;border-right:1px solid #e7eaf0}.brand{height:56px;display:flex;align-items:center;padding:0 47px;background:#fff;color:#4e9af5;font-size:22px;font-weight:600;border-bottom:1px solid #eef0f4}.menu{padding:10px 0 32px}.menu-item{height:50px;display:flex;align-items:center;gap:12px;padding:0 40px;color:#7d8794}.menu-item svg{width:17px;height:17px;fill:none;stroke:#87b4e3;stroke-width:1.8}.menu-item.active{background:#e8f2ff;color:#6c7682}.menu-item.active svg{stroke:var(--blue)}.menu-item.section{justify-content:space-between}.menu-item .label{display:flex;align-items:center;gap:12px}.content{min-width:0}.topbar{height:56px;background:linear-gradient(90deg,#5a9df6,#78adf3);display:flex;justify-content:flex-end;align-items:center;padding:0 24px;color:#fff}.user{display:flex;align-items:center;gap:9px}.avatar{width:31px;height:31px;border-radius:50%;background:#cdd3da;border:1px solid rgba(255,255,255,.65)}.tabbar{height:40px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:5px 16px}.tab{height:29px;display:inline-flex;align-items:center;padding:0 11px;border:1px solid var(--line2);border-radius:3px;color:#606266}.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}.page{padding:14px 20px 38px}.panel{background:var(--card);border-radius:6px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}.panel-head{height:55px;display:flex;align-items:center;gap:10px;padding:0 20px;background:linear-gradient(100deg,var(--indigo),var(--purple));color:#fff;font-size:16px}.panel-head svg{width:17px;height:17px;fill:none;stroke:#b7c9ff;stroke-width:1.8}.badge{margin-left:auto;padding:3px 8px;border-radius:3px;background:#d9a936;color:#fff;font-size:11px}.panel-body{padding:18px 20px}.form-grid{display:grid;grid-template-columns:140px minmax(260px,1fr) 140px minmax(260px,1fr);gap:14px 10px;align-items:center}.label{text-align:right;color:#565e69}.required::before{content:"*";color:var(--red);margin-right:4px}.input,.textarea,.select{width:100%;border:1px solid var(--line2);border-radius:4px;background:#fff;color:#4b5563;transition:.18s}.input,.select{height:34px;padding:0 11px}.textarea{min-height:80px;padding:9px 11px;resize:vertical}.input:hover,.input:focus,.textarea:hover,.textarea:focus,.select:hover,.select:focus{border-color:#8dc1fa}.input::placeholder,.textarea::placeholder{color:#b5bac2}.input-wrap{position:relative}.input-wrap .input{padding-right:42px}.eye{position:absolute;right:0;top:0;width:38px;height:34px;border:0;background:transparent;color:#8f98a5}.switch-row{display:flex;align-items:center;gap:10px}.switch{width:40px;height:20px;border:0;border-radius:12px;background:#dcdfe6;padding:2px;transition:.2s}.switch::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:.2s}.switch.on{background:var(--green)}.switch.on::after{transform:translateX(20px)}.number{display:grid;grid-template-columns:1fr 32px}.number .input{border-radius:4px 0 0 4px;text-align:center}.step{display:grid}.step button{height:17px;border:1px solid var(--line2);background:#fafafa;color:#8d95a0;line-height:12px}.step button:first-child{border-radius:0 4px 0 0}.step button:last-child{border-radius:0 0 4px 0;border-top:0}.actions{display:flex;align-items:center;gap:10px;margin-top:14px;padding-left:150px}.btn{height:34px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border:1px solid var(--line2);border-radius:4px;background:#fff;color:#606266;transition:.18s}.btn:hover{border-color:#9ac9fb;color:#409eff;background:#f5faff}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#438ee9}.btn.danger{color:var(--red);border-color:#fab6b6;background:#fef0f0}.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9}.help{grid-column:2/5;color:#9aa1aa;font-size:12px;line-height:1.65;margin-top:-4px}.scope-box{grid-column:2/5;display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid #c6e2ff;border-radius:4px;background:#f2f8ff;color:#597492;font-size:12px;line-height:1.65}.scope-box svg{flex:0 0 auto;width:16px;height:16px;margin-top:2px;fill:none;stroke:#409eff;stroke-width:2}.capability-line{grid-column:2/5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#7a8491}.command-box{grid-column:2/5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#fafbfc}.command-box code,.chat-bubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#7447a5}.command-format{font-size:12px;color:#8a929d}.copy-command{height:28px;padding:0 10px;margin-left:auto}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.search{display:flex;gap:10px}.search .input{width:220px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:4px}table{width:100%;border-collapse:collapse;min-width:900px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{background:#f7f8fa;color:#606266;font-weight:500}td{color:#596273}.token{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#667085}.table-actions{display:flex;gap:12px;white-space:nowrap}.link{border:0;background:transparent;padding:0;color:#409eff}.link.red{color:var(--red)}.status{display:inline-flex;align-items:center;gap:7px;color:var(--green)}.status .switch{transform:scale(.82);transform-origin:left center;margin-right:-5px}.pager{display:flex;justify-content:flex-end;align-items:center;gap:9px;padding-top:14px;color:#7b8491}.page-btn{min-width:30px;height:30px;border:1px solid var(--line2);border-radius:3px;background:#fff;color:#666}.page-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}.dialog-mask{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(15,23,42,.48);padding:20px}.dialog-mask.show{display:grid}.dialog{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:6px;box-shadow:0 16px 50px rgba(15,23,42,.22)}.dialog.wide{width:min(680px,100%)}.dialog-head{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0;font-size:17px;font-weight:500}.close{width:34px;height:34px;border:0;background:transparent;color:#909399;font-size:22px}.dialog-body{padding:22px 28px}.dialog-grid{display:grid;grid-template-columns:120px 1fr;gap:16px 12px;align-items:center}.dialog-grid .label{text-align:right}.checks{display:flex;gap:20px;flex-wrap:wrap}.check{display:flex;align-items:center;gap:7px}.check input{accent-color:var(--blue)}.dialog-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}.chat-demo{padding:18px;background:#f3f5f8;border-radius:5px}.chat-row{display:flex;margin-bottom:12px}.chat-row.mine{justify-content:flex-end}.chat-bubble{max-width:88%;padding:11px 13px;border-radius:6px;background:#fff;border:1px solid var(--line);line-height:1.55}.chat-row.mine .chat-bubble{background:#eaf4ff;border-color:#c6e2ff}.bot-name{font-weight:600;color:#596273;margin-bottom:8px}.receipt{display:grid;grid-template-columns:100px 1fr;gap:7px 10px;font-size:13px}.receipt dt{color:#909399}.receipt dd{margin:0;color:#4b5563}.command-step[hidden]{display:none}.verify-note{margin:0 0 14px;color:#606b78;line-height:1.65}.success-mark{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 12px;border-radius:50%;background:#f0f9eb;color:#67c23a;font-size:25px}.success-title{text-align:center;font-size:17px;color:#303133;margin-bottom:18px}.toast{position:fixed;right:24px;top:72px;z-index:50;display:flex;align-items:center;gap:9px;padding:12px 16px;border-radius:5px;background:#f0f9eb;border:1px solid #c2e7b0;color:#529b2e;box-shadow:0 6px 22px rgba(0,0,0,.12);opacity:0;transform:translateY(-8px);pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:none}.tag{display:inline-flex;padding:3px 8px;border-radius:3px;background:var(--soft-blue);color:#409eff;font-size:12px;margin:2px 4px 2px 0}
     @media(max-width:1050px){.app{grid-template-columns:72px minmax(0,1fr)}.brand{padding:0;justify-content:center;font-size:0}.brand::after{content:"LS";font-size:18px}.menu-item{padding:0;justify-content:center}.menu-item span,.menu-item .caret{display:none}.form-grid{grid-template-columns:130px 1fr}.help,.scope-box{grid-column:2}.form-grid>.label:nth-of-type(n){text-align:right}.actions{padding-left:140px}}
     @media(max-width:720px){.app{display:block}.sidebar{display:none}.page{padding:12px}.topbar{height:50px}.form-grid,.dialog-grid{grid-template-columns:1fr}.label,.dialog-grid .label{text-align:left}.help,.scope-box{grid-column:auto}.actions{padding-left:0;flex-wrap:wrap}.toolbar{align-items:stretch;flex-direction:column}.search{flex-wrap:wrap}.search .input{width:100%}.panel-body{padding:16px}.panel-head{height:50px}}
+    .quote-actions{flex-wrap:wrap;row-gap:18px}
+    .quote-open,.quote-open-btn{color:#317bd8;border-color:#b6d5fc;background:#f4f9ff}
+    .quote-summary{color:var(--sub);font-size:13px;line-height:20px}
+    #quoteDialog{width:min(650px,calc(100% - 24px));padding:0;border:0;color:var(--text)}
+    #quoteDialog::backdrop{background:rgba(15,23,42,.48)}
+    #quoteForm{display:flex;flex-direction:column;max-height:90vh}
+    #quoteForm .dialog-body{overflow:auto;padding:18px 22px}
+    #quoteForm .dialog-head,#quoteForm .dialog-foot{flex:none}
+    #quoteForm .link:hover{text-decoration:underline}
+    #quoteForm :is(input,select){min-width:0;padding:0 8px;font-variant-numeric:tabular-nums}
+    #quoteEmpty{font-size:13px;line-height:1.65;color:var(--sub);margin:0}
+    .quote-source,.quote-toolbar,.quote-preview>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .quote-source{margin:0 0 18px}
+    #quoteSource{width:min(255px,100%)}
+    #quoteMatch{color:#65758b;font-size:13px;margin-left:auto}
+    .quote-toolbar{margin-bottom:14px}
+    .quote-pairs{display:inline-flex;margin-right:auto;border-radius:4px}
+    .quote-pairs button{padding:0 12px;height:34px;white-space:nowrap;font-size:13px;background:#fff;color:var(--sub);border:1px solid var(--line2);transition:background .15s,color .15s}
+    .quote-pairs button:first-child{border-radius:4px 0 0 4px}
+    .quote-pairs button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+    .quote-pairs button:hover{color:#2874cf;background:#f4f9ff}
+    .quote-pairs [aria-pressed=true]{position:relative;border-color:#409eff;background:#ecf5ff;color:#176ac7;font-weight:600}
+    .quote-tools{display:flex;align-items:center;gap:12px;margin-left:auto}
+    #quoteForm strong{font-weight:600}
+    .quote-grid{border-radius:5px;border:1px solid var(--line)}
+    .quote-line{display:grid;grid-template-columns:52px 1fr 1fr .85fr 1fr 46px;gap:10px;padding:10px;align-items:center;text-align:center}
+    .quote-line label{min-width:0}
+    .quote-line label span{display:none}
+    .quote-head{background:#f5f7fa;color:var(--sub);font-size:13px;border-radius:5px 5px 0 0}
+    #quoteRows .quote-line{border-top:1px solid var(--line)}
+    #quoteEmpty{text-align:center;padding:22px 8px}
+    #quoteRows [aria-invalid=true]{border-color:var(--red);background:#fff6f6}
+    #quoteError{margin-top:10px;color:#c93e3e;font-size:13px}
+    #quoteError:empty{display:none}
+    .quote-preview{background:#f4f8fe;border:1px solid #d9e8fc;border-radius:5px;padding:14px 16px;margin-top:18px}
+    .quote-calculation{margin-top:12px;color:var(--sub)}
+    #quoteInput{max-width:100px}
+    #quoteResult{font-size:20px;font-weight:600;color:#246ec9;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    @media(max-width:560px){
+      #quoteForm .dialog-body{padding:16px 14px}
+      .quote-head{display:none}
+      #quoteRows .quote-line{grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;gap:8px 12px}
+      #quoteRows .quote-line:first-child{border:0}
+      .quote-line button{grid-area:1/2;justify-self:end}
+      .quote-line label span{display:block;margin:0 0 4px;color:var(--sub);font-size:12px}
+      .quote-source,.quote-toolbar{gap:8px}
+      #quoteSource{width:auto;flex:1}
+      .quote-pairs button{padding:0 8px;font-size:12px}
+      .quote-preview .quote-calculation{display:grid;grid-template-columns:70px 1fr;gap:8px}
+      .quote-calculation span[aria-hidden]{display:none}
+      .quote-open-btn{padding:0 8px}
+    }
   </style>
 </head>
 <body>
@@ -43,7 +95,13 @@
             <div class="label">查单机器人token</div><input class="input" value="840723******xfRA" aria-label="代收查单机器人token">
             <div class="label">回调群ID</div><input class="input" value="-5158******" aria-label="代收回调群ID" style="grid-column:2/5">
           </div>
-          <div class="actions"><button class="btn primary save-btn">✓ 保存</button></div>
+          <div class="actions quote-actions">
+            <button class="btn primary save-btn">✓ 保存</button>
+            <button class="btn quote-open" aria-label="代收机器人 汇率播报设置" aria-haspopup="dialog" aria-controls="quoteDialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>汇率播报设置
+            </button>
+            <span class="quote-summary"></span>
+          </div>
         </div>
       </section>
 
@@ -60,7 +118,13 @@
             <div class="label">商户预付报警余额</div><div class="number"><input class="input" value="2.00"><span class="step"><button>⌃</button><button>⌄</button></span></div>
             <div class="label">通道预付报警余额</div><div class="number"><input class="input" value="0.00"><span class="step"><button>⌃</button><button>⌄</button></span></div>
           </div>
-          <div class="actions"><button class="btn primary save-btn">✓ 保存</button></div>
+          <div class="actions quote-actions">
+            <button class="btn primary save-btn">✓ 保存</button>
+            <button class="btn quote-open" aria-label="代付机器人 汇率播报设置" aria-haspopup="dialog" aria-controls="quoteDialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>汇率播报设置
+            </button>
+            <span class="quote-summary"></span>
+          </div>
         </div>
       </section>
 
@@ -125,6 +189,64 @@
 
 <div class="dialog-mask" id="operatorDialog" role="dialog" aria-modal="true" aria-labelledby="operatorDialogTitle"><div class="dialog wide"><div class="dialog-head"><h2 id="operatorDialogTitle">新增TG操作员</h2><button class="close" data-close="operatorDialog">×</button></div><div class="dialog-body"><div class="dialog-grid"><div class="label required">用户名</div><input id="operatorName" class="input" placeholder="请输入带@的TG用户名，例如：@pay_oncall"><div class="label">状态</div><div class="switch-row"><button class="switch on toggle"></button><span>启用</span></div><div class="label">业务类型</div><div class="checks"><label class="check"><input type="checkbox">代收</label><label class="check"><input type="checkbox">代付</label></div><div class="label">业务权限</div><select id="operatorPermission" class="select"><option>绑定商户，绑定通道，查单反馈，回调确认</option></select><div class="label required">系统管理员账号</div><input id="adminAccount" class="input" placeholder="请输入关联的系统管理员账号"></div></div><div class="dialog-foot"><button class="btn" data-close="operatorDialog">取消</button><button id="submitOperator" class="btn primary">✓ 确定</button></div></div></div>
 
+<dialog class="dialog" id="quoteDialog" aria-labelledby="quoteTitle">
+  <form id="quoteForm" novalidate>
+    <div class="dialog-head">
+      <h2 id="quoteTitle">汇率播报设置</h2>
+      <button class="close" type="button" id="quoteClose" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="quote-source">
+        <label for="quoteSource">报价来源</label>
+        <select id="quoteSource" class="select"></select>
+      </div>
+      <div class="quote-toolbar">
+        <strong>汇率档位</strong>
+        <div class="quote-pairs" role="group" aria-label="交易对">
+          <button type="button" data-pair="CNY" aria-pressed="true">USDT / CNY</button>
+          <button type="button" data-pair="TRX" aria-pressed="false">USDT / TRX</button>
+        </div>
+        <div class="quote-tools">
+          <button type="button" class="link" id="quoteExample">填入示例</button>
+          <button type="button" class="btn quote-open-btn" id="quoteAdd">＋ 添加档位</button>
+        </div>
+      </div>
+      <div class="quote-grid">
+        <div class="quote-line quote-head" aria-hidden="true">
+          <span>档位</span><span>下限（含）</span><span>上限（不含）</span><span>方向</span><span>浮动金额</span><span>操作</span>
+        </div>
+        <div id="quoteRows"></div>
+        <p id="quoteEmpty">暂无档位</p>
+      </div>
+      <div id="quoteError" role="alert"></div>
+      <div class="quote-preview">
+        <div><strong>播报预览</strong><span id="quoteMatch"></span></div>
+        <div class="quote-calculation">
+          <label for="quoteInput">原始报价</label>
+          <input class="input" id="quoteInput" inputmode="decimal" value="6.63" autocomplete="off">
+          <span aria-hidden="true">→</span>
+          <span>群内报价</span><output for="quoteInput" id="quoteResult"></output>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="quoteCancel">取消</button>
+      <button type="submit" class="btn primary">保存</button>
+    </div>
+  </form>
+</dialog>
+<template id="quoteLine">
+  <div class="quote-line">
+    <span></span>
+    <label><span>下限（含）</span><input class="input" placeholder="6.50" inputmode="decimal" autocomplete="off"></label>
+    <label><span>上限（不含）</span><input class="input" placeholder="7.00" inputmode="decimal" autocomplete="off"></label>
+    <label><span>方向</span><select class="select"><option value="down">下调</option><option value="up">上浮</option></select></label>
+    <label><span>浮动金额</span><input class="input" type="number" min="0.01" step="0.01" placeholder="0.01" inputmode="decimal"></label>
+    <button type="button" class="link red">删除</button>
+  </div>
+</template>
+
+
 <div class="toast" id="toast">✓ <span id="toastText">保存成功</span></div>
 
 <script>
@@ -161,6 +283,202 @@
   $('operatorRows').addEventListener('click',e=>{if(e.target.closest('.row-toggle')){const row=e.target.closest('tr'),i=[...$('operatorRows').children].indexOf(row);operators[i].on=!operators[i].on;renderOperators();notify(operators[i].on?'操作员已启用':'操作员已停用')}if(e.target.closest('.edit-operator'))openDialog('operatorDialog');if(e.target.closest('.delete-operator'))notify('演示模式不执行真实删除')});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dialog-mask.show').forEach(x=>x.classList.remove('show'))});
   renderRobots();renderOperators();
+</script>
+<script>
+(() => {
+  // BOT_RATE_MODEL_START
+  // Quotes use four decimal places. Adjustments use two.
+  const exchanges = {okx:'欧易（OKX）', binance:'币安（Binance）'};
+  function units(value, decimals = 4) {
+    if (typeof value !== 'string' || !/^\d+(?:\.\d+)?$/.test(value)) return null;
+    const [whole, fraction = ''] = value.split('.');
+    const n = Number(whole + fraction.padEnd(4, '0'));
+    return fraction.length <= decimals && Number.isSafeInteger(n) ? n : null;
+  }
+  function displayRate(n) {
+    const digits = String(n).padStart(5,'0');
+    return digits.slice(0,-4) + '.' + digits.slice(-4,-2) + digits.slice(-2).replace(/0+$/, '');
+  }
+  function compileBands(bands) {
+    const rules = [];
+    for (const [i, b] of bands.entries()) {
+      const low = units(b.low), high = units(b.high), amount = units(b.amount, 2);
+      const fail = (message, field) => ({error:'第' + (i + 1) + '档' + message, i, field});
+      if (low === null) return fail('下限须为非负数，最多四位小数。', 'low');
+      if (high === null || high <= low) return fail('上限须大于下限，最多四位小数。', 'high');
+      if (!['up','down'].includes(b.direction)) return fail('请选择调整方向。', 'direction');
+      if (!amount) return fail('浮动金额须至少为 0.01，最多两位小数。', 'amount');
+      const delta = b.direction === 'down' ? -amount : amount;
+      if (low + delta <= 0) return fail('下调后报价须大于 0，请调整下限或金额。', 'amount');
+      if (!Number.isSafeInteger(high + delta)) return fail('调整后的报价超出范围。', 'amount');
+      const overlap = rules.findIndex(r => low < r.high && high > r.low);
+      if (overlap >= 0) return fail('与第' + (overlap + 1) + '档区间重叠。', 'low');
+      rules.push({low, high, delta});
+    }
+    return {rules};
+  }
+  function broadcastRate(rules, original) {
+    const index = rules.findIndex(r => r.low <= original && original < r.high);
+    return {index, price:index === -1 ? original : original + rules[index].delta};
+  }
+  const pairs = {
+    CNY: {sample:'6.63', bounds:['6.00','6.50','7.00','7.50']},
+    TRX: {sample:'8.00', bounds:['7.50','8.00','8.50','9.00']}
+  };
+  function loadBands(config) {
+    const result = {};
+    for (const id of Object.keys(exchanges)) {
+      // The original per-exchange arrays contained USDT / CNY bands only.
+      const byPair = Array.isArray(config[id]) ? {CNY:config[id]} : config[id];
+      if (!byPair || typeof byPair !== 'object') throw Error('无效的报价来源');
+      result[id] = {};
+      for (const currency of Object.keys(pairs)) {
+        const bands = byPair[currency] ?? [];
+        if (!Array.isArray(bands) || compileBands(bands).error) throw Error('无效的档位');
+        result[id][currency] = bands;
+      }
+    }
+    return result;
+  }
+  function firstInvalidBand(config) {
+    for (const id of Object.keys(exchanges)) {
+      for (const currency of Object.keys(pairs)) {
+        if (compileBands(config[id][currency]).error) return {id, currency};
+      }
+    }
+  }
+  // BOT_RATE_MODEL_END
+
+  const oldKey = 'bluepay.demo.usdtBroadcastByExchange.v1';
+  const key = 'bluepay.demo.usdtBroadcastByExchange.v2';
+  const dialog = $('quoteDialog'), source = $('quoteSource'), rows = $('quoteRows');
+  const fields = ['low','high','direction','amount'];
+  const pairButtons = document.querySelectorAll('.quote-pairs button');
+  let draft, saved, pair = 'CNY';
+  const previewValues = new Map();
+  const previewKey = () => source.value + '/' + pair;
+  const currentBands = () => draft[source.value][pair];
+  for (const [id, name] of Object.entries(exchanges)) source.add(new Option(name, id));
+
+  function readSettings() {
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(oldKey) ?? '{"okx":[],"binance":[]}';
+    return loadBands(JSON.parse(raw));
+  }
+  function summarize() {
+    let text;
+    try {
+      const counts = Object.values(readSettings()).map(byPair =>
+        Object.values(byPair).reduce((sum, bands) => sum + bands.length, 0)
+      ).filter(Boolean);
+      text = counts.length ? counts.length + ' 个来源 · ' + counts.reduce((a,b) => a+b) + ' 个档位' : '按原价播报';
+    } catch { text = '无法读取播报设置'; }
+    document.querySelectorAll('.quote-summary').forEach(el => el.textContent = text);
+  }
+  function preview() {
+    const data = compileBands(currentBands());
+    const original = units($('quoteInput').value);
+    const rate = !data.error && original ? broadcastRate(data.rules, original) : null;
+    $('quoteResult').value = rate ? displayRate(rate.price) : '—';
+    $('quoteMatch').textContent = !rate ? (data.error ? '请检查档位' : '请输入正数，最多四位小数')
+      : rate.index === -1 ? '原价' : '命中第' + (rate.index+1) + '档';
+    $('quoteError').textContent = data.error || '';
+    rows.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+    if (data.error) rows.children[data.i].querySelector('[data-field="' + data.field + '"]').setAttribute('aria-invalid','true');
+  }
+  function renderBands() {
+    const bands = currentBands();
+    for (const btn of pairButtons) btn.setAttribute('aria-pressed', String(btn.dataset.pair === pair));
+    $('quoteInput').value = previewValues.get(previewKey()) ?? pairs[pair].sample;
+    rows.replaceChildren();
+    $('quoteEmpty').hidden = !!bands.length;
+    $('quoteExample').hidden = !!bands.length;
+    for (const [i, band] of bands.entries()) {
+      const row = $('quoteLine').content.firstElementChild.cloneNode(true);
+      const label = '第' + (i + 1) + '档';
+      row.firstElementChild.textContent = label;
+      row.querySelectorAll('input,select').forEach((el,j) => {
+        const field = fields[j];
+        el.dataset.field = field;
+        if (field === 'low' || field === 'high') el.placeholder = pairs[pair].bounds[j+1];
+        el.setAttribute('aria-label',label + el.previousElementSibling.textContent);
+        el.value = band[field];
+        el.oninput = () => { band[field] = el.value.trim(); preview(); };
+      });
+      const remove = row.querySelector('button');
+      remove.setAttribute('aria-label','删除' + label);
+      remove.onclick = () => { bands.splice(i,1); renderBands(); };
+      rows.append(row);
+    }
+    preview();
+  }
+  function openSettings() {
+    try {
+      draft = readSettings();
+      saved = JSON.stringify(draft);
+    } catch {
+      window.alert('无法读取播报设置，请检查本地存储后重试。');
+      return;
+    }
+    previewValues.clear();
+    renderBands();
+    dialog.showModal();
+    source.focus();
+  }
+  document.querySelectorAll('.quote-open').forEach(btn => btn.onclick = openSettings);
+  $('quoteCancel').onclick = $('quoteClose').onclick = () => dialog.close();
+  source.onchange = renderBands;
+  for (const btn of pairButtons) btn.onclick = () => {
+    pair = btn.dataset.pair;
+    renderBands();
+  };
+  $('quoteInput').oninput = () => {
+    previewValues.set(previewKey(), $('quoteInput').value);
+    preview();
+  };
+  $('quoteAdd').onclick = () => {
+    const bands = currentBands();
+    bands.push({low:bands.at(-1)?.high || '',high:'',direction:'down',amount:'0.01'});
+    renderBands();
+    rows.lastElementChild.querySelector('input').focus();
+  };
+  $('quoteExample').onclick = () => {
+    const [a,b,c,d] = pairs[pair].bounds;
+    currentBands().push(
+      {low:a,high:b,direction:'down',amount:'0.10'},
+      {low:b,high:c,direction:'down',amount:'0.05'},
+      {low:c,high:d,direction:'up',amount:'0.02'}
+    );
+    renderBands();
+  };
+  $('quoteForm').onsubmit = event => {
+    event.preventDefault();
+    const invalid = firstInvalidBand(draft);
+    if (invalid) {
+      source.value = invalid.id;
+      pair = invalid.currency;
+      renderBands();
+      rows.querySelector('[aria-invalid]')?.focus();
+      return;
+    }
+    try {
+      if (JSON.stringify(readSettings()) !== saved) {
+        $('quoteError').textContent = '配置已在其他页面更新，请关闭后重新打开。';
+        return;
+      }
+      localStorage.setItem(key, JSON.stringify(draft));
+    } catch {
+      $('quoteError').textContent = '保存失败，请检查本地存储后重试。';
+      return;
+    }
+    summarize();
+    dialog.close();
+    notify('播报设置已保存');
+  };
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === oldKey || event.key === null) summarize();
+  });
+  summarize();
+})();
 </script>
 </body>
 </html>
