@@ -21,36 +21,13 @@
 .wallet-sheet .demo-tools{margin-top:18px}
 #app:has(.account-panel){min-height:100dvh!important}
 
-#googleLoginSwitch b {font-weight:inherit}
-#googleLoginSwitch small {display:block;font-size:13px;font-weight:400;color:#50666e;margin-top:3px}
-#googleLoginSwitch i {flex:none;margin-left:auto;width:46px;height:27px;padding:3px;border-radius:20px;background:#74898f}
-#googleLoginSwitch i::before {content:"";display:block;width:21px;height:21px;border-radius:50%;background:white}
-#googleLoginSwitch[aria-checked=true] i {background:var(--rust)}
-#googleLoginSwitch[aria-checked=true] i::before {transform:translateX(19px)}
-.google-code-row {display:flex;align-items:center;gap:8px}
-.google-code-row .btn {flex:none}
-#googleDemoCode {flex:1;min-width:0;height:50px;padding:0 14px;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px;font-size:16px}
-#googleLoginError:not(:empty) {margin:8px 0;color:#ab3734;font-size:14px}
-
-.google-setup {margin:0 0 16px;text-align:center}
-.google-setup figcaption {font-size:14px;color:#435b64;line-height:1.6}
-.google-setup svg {
-  width:clamp(176px,25dvh,232px);max-width:100%;aspect-ratio:1;display:block;
-  margin:12px auto 0;border-radius:12px;outline:1px solid var(--line);shape-rendering:crispEdges
-}
-.google-key-row {display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ice);padding:10px 14px;border-radius:12px}
-#googleSetupKey {
-  color:var(--ink);font:600 16px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
-  letter-spacing:.04em;max-width:17.3ch;min-width:0;word-break:break-all;user-select:all;-webkit-user-select:all
-}
-#copyGoogleKey {display:flex;flex:none;align-items:center;gap:5px;min-height:44px;border:0;padding:0 2px;background:none;color:var(--rust);font-size:14px;font-weight:650}
-#copyGoogleKey svg {width:17px;height:17px}
-.google-key-row + .small {margin:7px 0 0}
-.google-demo-note {text-align:center;color:#536972;font-size:13px;margin:0}
-@media(max-width:360px){
-  .google-key-row {gap:6px;padding-inline:10px}
-  #googleSetupKey {font-size:14px}
-  #googleDemoCode {padding:0 10px}
-  #googleDemoCode::placeholder {font-size:13px}
-  #modalShade #fillDemoCode {padding-inline:10px;font-size:14px}
-}
+#shieldLogin,.shield-step{outline:2px solid #e53645;outline-offset:-2px;border-radius:12px}
+#shieldLogin b{font-weight:inherit}
+#shieldLogin small{display:block;margin-top:3px;font-size:13px;color:#50666e}
+#shieldLogin::after,.shield-step::before{content:"替换谷歌验证";margin-left:auto;font:12px/21px sans-serif;color:#b42436;background:#fff5f5;border:1px solid #f3a9af;border-radius:4px;padding:1px 5px}
+.shield-step{padding:14px;line-height:1.6}
+.shield-step::before{content:"安全盾登录验证";display:inline-block;margin-bottom:10px}
+.shield-setup{margin:0 0 12px;text-align:center}
+.shield-setup svg{width:min(205px,100%);display:block;margin:10px auto;background:white}
+#shieldOtp{display:block;margin-top:8px;padding:10px;width:100%;border:1px solid var(--line);border-radius:10px;font-size:16px}
+#shieldError{color:#b42436}

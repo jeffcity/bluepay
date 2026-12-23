@@ -1,0 +1,68 @@
+<style>
+dialog.bp-shield{width:min(440px,92vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:white;border:0;border-radius:7px;padding:0;color:#424957;box-shadow:0 12px 46px #13274f24;font:14px/1.55 -apple-system,"PingFang SC",sans-serif}
+dialog.bp-shield::backdrop{background:rgba(0,0,0,.45)}
+.bp-shield form{padding:20px 22px}
+.bp-shield h3{margin:0 0 14px;font-size:18px;color:#303133}
+.bp-shield p{margin:10px 0;overflow-wrap:anywhere}
+.bp-shield .bp-target{background:#f5f7fa;border-radius:4px;padding:11px}
+.bp-shield label{display:block;margin-top:12px;font-weight:500}
+.bp-shield :is(input,select,textarea),.bp-shield-field input{box-sizing:border-box;display:block;width:100%;min-height:36px;border:1px solid #dcdfe6;background:white;color:#424957;font:inherit;border-radius:4px;padding:7px 10px;margin:6px 0}
+.bp-shield-field{display:block;text-align:left;margin-top:16px;padding:10px 12px;border:1.5px solid #e53645;border-radius:5px;font-size:14px;line-height:1.6}
+.bp-shield-field small{display:block;color:#737e92;font-size:12px}
+.bp-shield-field .bp-operator{display:inline-block;color:#bc2736;background:#fff6f6;border:1px solid #f3a9af;font:11px/18px sans-serif;border-radius:3px;padding:0 5px;margin-left:7px}
+.bp-shield .bp-shield-field label{margin:0}
+.bp-shield [role=alert],.bp-shield-field [role=alert]{color:#c22f3c}
+.bp-shield .bp-buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.bp-shield .bp-buttons button{box-sizing:border-box;cursor:pointer;border:1px solid #dcdfe6;color:#515968;font:14px/32px sans-serif;border-radius:4px;background:#fff;padding:0 16px}
+.bp-shield .bp-buttons button[type=submit]{background:#409eff;border-color:#409eff;color:white}
+.bp-shield output{display:block;background:#f3f7fb;padding:12px;overflow-wrap:anywhere;font:14px monospace}
+:is([data-shield-action],[data-transfer-action="manual-confirm"],[data-switch="merchant"],[data-order-action="管理员确认"],[data-action="调额"],[data-action="补单"],[data-item="解除登录封锁"],[data-crypto-recharge-repair],[data-shield-notify]){outline:1.5px solid #e53645;outline-offset:1px;border-radius:3px}
+#pagePanel .op-links [data-shield-action],.merchant-table :is([data-password-merchant],[data-subaccounts],[data-wallet-detail],[data-delete-merchant]){outline-offset:-1px;padding:1px 3px;margin-block:2px;line-height:20px}
+</style>
+<script>
+(() => {
+  // Local demo only. No codes, passwords or keys are persisted.
+  const field=`<div class="bp-shield-field"><label>安全盾临时码<span class="bp-operator">操作员本人</span><input maxlength="6" inputmode="numeric" autocomplete="off" placeholder="请输入6位安全盾临时码" required></label><small>本地演示码 123456，请勿输入真实临时码。</small><div role="alert"></div></div>`;
+  function check(root){
+    const box=root.querySelector('.bp-shield-field');
+    const input=box.querySelector('input');
+    const ok=input.value==='123456';
+    box.querySelector('[role=alert]').textContent=ok?'':'安全盾临时码错误，请重新输入';
+    if(!ok){input.focus();input.select()}
+    return ok;
+  }
+  function prompt({title,target,fields='',submit='确定',validate,done}){
+    const dlg=document.createElement('dialog');
+    dlg.className='bp-shield';
+    dlg.setAttribute('aria-label',title);
+    dlg.innerHTML=`<form autocomplete="off"><h3></h3><p class="bp-target"></p>${fields}${field}<div role="alert" class="bp-error"></div>
+      <div class="bp-buttons"><button type="button">取消</button><button type="submit"></button></div></form>`;
+    dlg.querySelector('h3').textContent=title;
+    dlg.querySelector('.bp-target').textContent=target;
+    dlg.querySelector('[type=submit]').textContent=submit;
+    dlg.querySelector('button').onclick=()=>dlg.close();
+    dlg.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const values=new FormData(e.target);
+      const error=validate?.(values);
+      dlg.querySelector('.bp-error').textContent=error||'';
+      if(error||!check(dlg))return;
+      const output=done?.(values);
+      if(typeof output==='string'){
+        e.target.innerHTML='<h3></h3><output></output><div class="bp-buttons"><button type="button">关闭</button></div>';
+        e.target.querySelector('h3').textContent=title;
+        e.target.querySelector('output').textContent=output;
+        const close=e.target.querySelector('button');
+        close.onclick=()=>dlg.close();
+        close.focus();
+        return;
+      }
+      dlg.close();
+    };
+    dlg.onclose=()=>dlg.remove();
+    document.body.append(dlg);
+    dlg.showModal();
+  }
+  window.shieldDemo={field,check,prompt};
+})();
+</script>

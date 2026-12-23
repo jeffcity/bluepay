@@ -161,7 +161,7 @@ test("构建生成一致的本地入口", async () => {
   assert.doesNotMatch(documents["美人桥订单管理-demo"], /TDEMOTrx|DEMO2026|演示商户/);
   assert.ok(documents["封禁IP管理-demo"]);
   assert.match(documents["封禁IP管理-demo"], /24 小时/);
-  assert.match(documents["封禁IP管理-demo"], /Google验证码/);
+  assert.match(documents["封禁IP管理-demo"], /安全盾临时码/);
   assert.match(documents["封禁IP管理-demo"], /解除临时拉黑/);
   assert.match(documents["封禁IP管理-demo"], /<th>主键<\/th>/);
   assert.match(documents["封禁IP管理-demo"], /请输入备注/);

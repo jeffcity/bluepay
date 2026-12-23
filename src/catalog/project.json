@@ -167,6 +167,7 @@
         "items": [
           { "title": "登录ip白名单", "static": true },
           { "id": "admin-black-list", "title": "封禁ip管理", "doc": "封禁IP管理-demo", "boot": "", "req": ["BP-REQ-013", "BP-REQ-015"] },
+          { "id": "admin-user", "title": "用户管理", "doc": "用户管理-demo", "boot": "", "req": ["BP-REQ-021"] },
           { "id": "admin-telegram-config", "title": "机器人设置", "doc": "机器人设置-demo", "boot": "", "req": ["BP-REQ-015"] }
         ]
       }
@@ -262,6 +263,13 @@
     ]
   },
   "pages": [
+    {
+      "id": "BP-REQ-021",
+      "title": "后台用户管理与安全盾验证",
+      "summary": "按部门查询和维护后台用户，管理补单限制与登录保护。所有账号重新绑定安全盾，登录需 App 允许和正确临时码，关键操作只验证本人临时码。",
+      "moduleCodes": ["ADMIN","BEAUTY_H5_MERCHANT"],
+      "doc": "用户管理-demo"
+    },
     {
       "id": "BP-REQ-020",
       "title": "美人桥商户端移动 H5",
@@ -367,7 +375,7 @@
     {
       "id": "BP-REQ-013",
       "title": "登录失败临时封锁与后台解锁",
-      "summary": "复用系统管理下的封禁IP管理入口：登录密码或Google验证码在5分钟内累计错误5次时自动封锁IP 24小时，并支持按权限手动解除及保留审计记录。",
+      "summary": "复用系统管理下的封禁IP管理入口：登录密码或安全盾临时码在5分钟内累计错误5次时自动封锁IP 24小时，并支持按权限手动解除及保留审计记录。",
       "moduleCodes": ["ADMIN"],
       "doc": "封禁IP管理-demo"
     },
@@ -414,6 +422,10 @@
     }
   ],
   "documents": [
+    {
+      "id": "用户管理-demo",
+      "source": "pages/用户管理/用户管理-demo.html"
+    },
     {
       "id": "美人桥骗子库-demo",
       "source": "pages/美人桥骗子库/美人桥骗子库-demo.html"

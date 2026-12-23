@@ -944,8 +944,8 @@
         <td>${m[0]}</td><td>${m[1]}</td><td><span class="tag">${i === 5 ? "主账户" : "独立商户"}</span></td>
         <td>${m[2]}</td><td>${i % 3 === 0 ? "120.00" : "0.00"}</td><td>${i === 1 ? "固定：1.0000" : "未配置"}</td>
         <td>${switchControl(true, "正常")}</td><td>${switchControl(true, "开启")}</td><td>${switchControl(true, "开启")}</td>
-        <td>${m[3]}　${mockLink("调整")}</td><td>0.00</td><td>未绑定</td>
-        <td class="op-links">${["详情","修改","服务费配置","编辑密码","查看密钥","设置汇率","通道测试","区块链确认数配置","重置谷歌秘钥","绑定到主账户","删除"].map((label) =>
+        <td>${m[3]}　${mockLink("调整")}</td><td>0.00</td><td>待绑定</td>
+        <td class="op-links">${["详情","修改","服务费配置","编辑密码","查看密钥","设置汇率","通道测试","区块链确认数配置","重置安全盾绑定","绑定到主账户","删除"].map((label) =>
           label === "修改" ? `<button type="button" class="link" data-edit-index="${i}">修改</button>` : mockLink(label)
         ).join("")}</td>
       </tr>`).join("");
@@ -965,7 +965,7 @@
       <div class="table-wrap"><table style="min-width:1880px">
         <colgroup><col style="width:48px"><col style="width:125px"><col style="width:125px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:150px"><col style="width:145px"><col style="width:120px"><col style="width:390px"></colgroup>
         <thead><tr><th></th><th>商户名称</th><th>商户号</th><th>商户身份</th><th>代付余额</th><th>代收余额</th><th>自有地址服务费</th>
-        <th>账户状态</th><th>代收状态</th><th>代付状态</th><th>预付服务费余额</th><th>自有地址累计收款</th><th>谷歌验证码</th><th>操作</th></tr></thead>
+        <th>账户状态</th><th>代收状态</th><th>代付状态</th><th>预付服务费余额</th><th>自有地址累计收款</th><th class="shield-status">安全盾绑定</th><th>操作</th></tr></thead>
         <tbody>${rows}</tbody></table></div>${pagination(96)}`;
     }
 

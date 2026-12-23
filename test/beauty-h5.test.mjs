@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
-import { TOTP, Secret, URI } from 'otpauth';
+import { randomUUID } from 'node:crypto';
 import qrcode from 'qrcode-generator';
 
 const orders = await readFile('src/h5/orders.js', 'utf8');
@@ -52,99 +52,45 @@ test('H5 编辑订单和添加订单使用独立入口', () => {
   }
 });
 
-const switchSource = account.slice(account.indexOf('  function googleSetup('), account.indexOf('  function urls('));
-function mountGoogle(state, profile = {google:false}) {
-  const nodes = {};
-  const get = id => nodes[id] ??= {
-    isConnected:true, value:'', focus(){}, closest(){return {};},
-    setAttribute(name,v) {this[name]=v;},
-    removeAttribute(name) {delete this[name];}, querySelector(){return {};}
-  };
-  let modal, body, payload, copied;
-  const attach = vm.runInNewContext(switchSource + 'googleLoginRow', {
-    h5:{state}, getState:()=>({}), merchant:()=>profile, merchantProfile:m=>m,
-    $:get, icon:()=>'', openModal:(title,html)=>{modal=title;body=html;get('googleDemoCode').value='';},
-    closeModal:()=>{modal=null;body='';}, toast:()=>{}, Secret, TOTP,
-    navigator:{clipboard:{writeText:async value=>{copied=value;}}},
-    qrcode:(...options)=>{
-      const qr = qrcode(...options);
-      const add = qr.addData;
-      qr.addData = data => { payload = data; add(data); };
-      return qr;
-    }
+const shieldSource=account.slice(account.indexOf('  function shieldLoginRow('),account.indexOf('  function urls('));
+function mountShield(state) {
+  const nodes={};
+  let body='',message='';
+  const get=id=>nodes[id]??={};
+  const attach=vm.runInNewContext(shieldSource+'shieldLoginRow',{
+    h5:{state},$:get,icon:()=>'',crypto:{randomUUID},qrcode,
+    openModal:(_,html)=>{body=html},closeModal:()=>{body=''},toast:text=>{message=text}
   });
   attach({insertAdjacentHTML(){}});
-  return {
-    open:()=>{get('googleLoginSwitch').onclick(); return modal;},
-    checked:()=>get('googleLoginSwitch')['aria-checked'],
-    body:()=>body, payload:()=>payload,
-    copy:async()=>{await get('copyGoogleKey').onclick();return copied;},
-    enter:value=>{get('googleDemoCode').value=value;},
-    cancel:()=>get('googleLoginCancel').onclick(),
-    fill:()=>get('fillDemoCode').onclick(),
-    submit:()=>get('googleLoginForm').onsubmit({preventDefault(){}})
-  };
+  return {get,click:id=>get(id).onclick(),body:()=>body,message:()=>message};
 }
-
-test('谷歌登录开关在我的页独立显示，空码与取消不生效，首次绑定后可关闭和重新启用', () => {
-  assert.ok(account.includes("if (name==='修改密码') googleLoginRow(node)"));
-  const state = {merchant:'a'};
-  const ui = mountGoogle(state);
-  assert.equal(ui.open(), '绑定谷歌验证器');
-  ui.submit();
-  assert.equal(ui.checked(), 'false');
-  ui.fill();
-  ui.cancel();
-  assert.equal(ui.checked(), 'false');
-  ui.open();
-  ui.fill();
-  ui.submit();
-  assert.equal(mountGoogle(state).checked(), 'true');
-  const other = mountGoogle({...state, merchant:'b'});
-  assert.equal(other.checked(), 'false');
-  const enabled = mountGoogle(state);
-  assert.equal(enabled.open(), '关闭谷歌验证');
-  enabled.fill();
-  enabled.submit();
-  assert.equal(enabled.checked(), 'false');
-  assert.equal(mountGoogle(state).open(), '启用谷歌验证');
-  assert.equal(mountGoogle({merchant:'b'}, {google:true}).checked(), 'true');
+test('H5 不继承旧绑定，取消扫码不绑定，重绑后当前账号仍须同意及临时码',()=>{
+  const state={merchant:'a',googleLoginByMerchant:new Map([['a',{enabled:true}]])};
+  const ui=mountShield(state);
+  ui.click('shieldLogin');
+  assert.match(ui.body(),/<svg/);
+  assert.doesNotMatch(ui.body(),/密钥|otpauth/);
+  ui.click('dismissShield');
+  assert.equal(state.shieldBindings.size,0);
+  ui.click('shieldLogin');ui.click('nextShield');
+  assert.match(ui.body(),/允许本次登录/);
+  ui.click('denyShield');
+  assert.match(ui.message(),/拒绝/);
+  ui.click('shieldLogin');ui.click('nextShield');
+  ui.get('shieldOtp').value='000000';ui.click('nextShield');
+  assert.match(ui.get('shieldError').textContent,/错误/);
+  ui.get('shieldOtp').value=ui.body().match(/演示码 (\d{6})/)[1];ui.click('nextShield');
+  assert.equal(ui.message(),'模拟登录成功');
 });
-
-
-test('首次绑定展示可扫描的独立演示二维码，复制密钥一致且取消后可继续，开关时不重复暴露密钥', async () => {
-  const state = {merchant:'a'};
-  const ui = mountGoogle(state);
-  ui.open();
-  assert.ok(ui.body().includes('<svg') && ui.body().includes('谷歌验证器绑定二维码'));
-  assert.ok(ui.body().includes('Google Authenticator'));
-  const otp = URI.parse(ui.payload());
-  assert.equal(otp.issuer, 'MeiRenBridge Demo');
-  assert.equal(otp.digits, 6);
-  assert.ok(otp.secret.base32 === await ui.copy());
-  assert.ok(ui.body().includes(otp.secret.base32));
-  ui.enter('abc123');
-  ui.submit();
-  assert.equal(ui.checked(), 'false');
-  ui.cancel();
-  ui.open();
-  assert.ok(otp.secret.base32 === await ui.copy());
-  ui.enter(otp.generate());
-  ui.submit();
-  assert.equal(ui.checked(), 'true');
-  ui.open();
-  assert.ok(!ui.body().includes('<svg') && !ui.body().includes(otp.secret.base32));
-  ui.enter(otp.generate());
-  ui.submit();
-  assert.equal(ui.checked(), 'false');
-  ui.open();
-  assert.ok(!ui.body().includes('copyGoogleKey'));
-  const second = mountGoogle({...state,merchant:'b'});
-  second.open();
-  assert.ok(otp.secret.base32 !== await second.copy());
-  const refreshed = mountGoogle({merchant:'a'});
-  refreshed.open();
-  assert.ok(otp.secret.base32 !== await refreshed.copy());
+test('H5 安全盾绑定按商户隔离，切换身份后不处理旧确认',()=>{
+  const state={merchant:'a'};
+  const ui=mountShield(state);
+  ui.click('shieldLogin');state.merchant='b';ui.click('nextShield');
+  assert.equal(state.shieldBindings.size,0);
+  state.shieldBindings.add('a');
+  assert.equal(mountShield(state).get('shieldHint').textContent,'待绑定');
+  state.merchant='a';
+  assert.equal(mountShield(state).get('shieldHint').textContent,'已绑定');
 });
 
 test('H5 钱包记录只修改充值和上分页签显示名称', async () => {
