@@ -62,7 +62,7 @@ const shell = createApp({
     }
     const symbol = (id:string)=>h('span',{class:'sn-symbol',innerHTML:portal.icon(id)});
     const itemButton = (item:Page)=>h('button',{
-      key:item.id,type:'button','aria-current':active===item.id?'page':undefined,
+      key:item.id,type:'button','data-shield-me':item.id==='beauty-h5-me'?'':undefined,'aria-current':active===item.id?'page':undefined,
       onClick:()=>open(item)
     },[symbol(item.icon),item.title]);
     const menu = ()=>h('nav',{class:'sn-list','aria-label':'全部商户功能'},[

@@ -65,13 +65,13 @@ test('美人桥钱包全量流水逐笔对账，按商户关联充值、上分�
   }
 });
 
-test('后台快照调整沿用本次验证码和请求号，正确记录可用余额与冻结余额', () => {
+test('后台快照调整沿用本次安全盾临时码和请求号，正确记录可用余额与冻结余额', () => {
   const {seedState, adjustAdminWallet, units} = admin;
   const s = seedState(), m = s.merchants.find(row => row.frozen > 0);
   const available = m.usdt - m.frozen, frozen = m.frozen, length = s.ledger.length;
   const adjust = (raw, code) => adjustAdminWallet(s, m.id, 'increase', raw, '核对', code, 'adjust-1', '432109');
   assert.throws(() => adjustAdminWallet(s, m.id, 'increase', '1', '核对', '123456'), /调整请求无效/);
-  assert.throws(() => adjust('1', '123456'), /验证码/);
+  assert.throws(() => adjust('1', '123456'), /安全盾临时码不正确/);
   const row = adjust('1', '432109');
   assert.equal(row.before, available);
   assert.equal(row.balance, available + units(1));
@@ -91,7 +91,7 @@ test('钱包本机操作保留冻结余额，重复确认不会二次结算',()=
   assert.equal(m.usdt-m.frozen,units(2));
   assert.equal(m.frozen,units(1));
   assert.throws(()=>adjustAdminWallet(s,m.id,'decrease','3','核对','123456','wallet-test','123456'),/可用余额不足/);
-  assert.throws(()=>adjustAdminWallet(s,m.id,'increase','1','核对','000000','wallet-test','123456'),/验证码/);
+  assert.throws(()=>adjustAdminWallet(s,m.id,'increase','1','核对','000000','wallet-test','123456'),/安全盾临时码不正确/);
   assert.equal(s.ledger.length,40);
   adjustAdminWallet(s,m.id,'increase','1','核对','123456','wallet-test','123456');
   assert.equal(m.frozen,units(1));

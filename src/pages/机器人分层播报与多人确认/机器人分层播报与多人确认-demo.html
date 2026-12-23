@@ -1198,7 +1198,11 @@
 @media(max-width:560px){.manual-withdraw-shade{padding:12px}.manual-withdraw-table td{padding:8px 7px;font-size:12px}.manual-withdraw-field{gap:4px}.manual-withdraw-field>label,.manual-withdraw-field-label{width:65px}}
 /* MANUAL_WITHDRAW_STYLE_END */
 </style>
-</head>
+<style>
+#pagePanel :is(.shield-status,[data-action="重置安全盾绑定"],[data-action="调额"],[data-action="资金调整"],[data-action="调整"]){outline:1.5px solid #e53645;outline-offset:1px;border-radius:3px}
+#pagePanel .shield-status{outline-offset:-2px}
+.shield-jump{display:inline-block;font-size:12px;color:#bb2634;background:#fff6f6;border:1px solid #e53645;border-radius:4px;padding:3px 8px;margin:4px 8px 12px 0}
+</style></head>
 <body>
   <header class="topbar">
     <div class="brand">蓝盛支付</div>
@@ -1794,14 +1798,18 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
       </div>`;
     }
 
+    const parentByMerchant=new Map([[4,5]]);
+    const removedMerchants=new Set();
+    const merchantChecks=new Set(["编辑密码","查看密钥","重置安全盾绑定","绑定到主账户","解绑主账户","删除"]);
     function merchantPage() {
-      const rows = merchants.map((m, i) => `<tr>
+      const rows = merchants.map((m, i) => removedMerchants.has(i) ? "" : `<tr data-merchant-index="${i}">
         <td class="cell-center"><input type="checkbox" aria-label="选择${m[0]}"></td>
-        <td>${m[0]}</td><td>${m[1]}</td><td><span class="tag">${i === 5 ? "主账户" : "独立商户"}</span></td>
+        <td>${m[0]}</td><td>${m[1]}</td><td><span class="tag">${i === 5 ? "主账户" : parentByMerchant.has(i) ? "子商户" : "独立商户"}</span></td>
         <td>${m[2]}</td><td>${i % 3 === 0 ? "120.00" : "0.00"}</td><td>${i === 1 ? "固定：1.0000" : "未配置"}</td>
         <td>${switchControl(true, "正常")}</td><td>${switchControl(true, "开启")}</td><td>${switchControl(true, "开启")}</td>
-        <td>${m[3]}　${mockLink("调整")}</td><td>0.00</td><td>未绑定</td>
-        <td class="op-links">${["详情","修改","资金划转配置","服务费配置","编辑密码","查看密钥","设置汇率","通道测试","区块链确认数配置","重置谷歌秘钥","绑定到主账户","删除"].map((label) =>
+        <td>${m[3]}　${mockLink("调整")}</td><td>0.00</td><td>待绑定</td>
+        <td class="op-links">${["详情","修改","资金划转配置","服务费配置","编辑密码","查看密钥","设置汇率","通道测试","区块链确认数配置","重置安全盾绑定",...(i===5?[]:[parentByMerchant.has(i)?"解绑主账户":"绑定到主账户"]),"删除"].map((label) =>
+          merchantChecks.has(label) ? `<button type="button" class="link" data-shield-action="${label}" data-action="${label}">${label}</button>` :
           label === "修改" ? `<button type="button" class="link" data-edit-index="${i}">修改</button>` : label === "资金划转配置" ? `<button type="button" class="link" data-transfer-config-index="${i}">资金划转配置</button>` : mockLink(label)
         ).join("")}</td>
       </tr>`).join("");
@@ -1821,7 +1829,7 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
       <div class="table-wrap"><table style="min-width:1880px">
         <colgroup><col style="width:48px"><col style="width:125px"><col style="width:125px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:150px"><col style="width:145px"><col style="width:120px"><col style="width:390px"></colgroup>
         <thead><tr><th></th><th>商户名称</th><th>商户号</th><th>商户身份</th><th>代付余额</th><th>代收余额</th><th>自有地址服务费</th>
-        <th>账户状态</th><th>代收状态</th><th>代付状态</th><th>预付服务费余额</th><th>自有地址累计收款</th><th>谷歌验证码</th><th>操作</th></tr></thead>
+        <th>账户状态</th><th>代收状态</th><th>代付状态</th><th>预付服务费余额</th><th>自有地址累计收款</th><th class="shield-status">安全盾绑定</th><th>操作</th></tr></thead>
       <tbody>${rows}</tbody></table></div>${pagination(96)}`;
     }
 
@@ -2356,7 +2364,7 @@ function openManualWithdraw(index) {
         <td><span class="tag ${r[10] === "已确认" ? "success" : "warning"}">${r[10]}</span></td><td>${r[11]}</td><td class="wrap">${r[12]}</td>
         <td>${record.index === 0 ? "优先处理" : ""}</td><td>2026-08-04 10:2${record.index}:00</td><td>${record.index < 3 ? "2026-08-04 10:30:00" : "—"}</td>
         <td>${record.index < 3 ? "运营员" : "—"}</td><td>${record.index === 1 ? "等待第二人确认" : ""}</td><td>${record.index < 3 ? "查看" : "—"}</td>
-        <td class="op-links">${r[13].split("　").flatMap(label => label === "出款" ? (canWithdrawPayout(r) ? ["人工出款", "代付出款"] : ["人工出款"]) : [label]).map(label => label === "代付出款" ? `<button type="button" class="link" data-withdraw-payout="${record.index}">代付出款</button>` : label === "人工出款" ? `<button type="button" class="link" data-manual-withdraw="${record.index}">人工出款</button>` : mockLink(label)).join("")}</td>
+        <td class="op-links">${r[13].split("　").flatMap(label => label === "出款" ? (canWithdrawPayout(r) ? ["人工出款", "代付出款"] : ["人工出款"]) : [label]).map(label => label === "代付出款" ? `<button type="button" class="link" data-withdraw-payout="${record.index}">代付出款</button>` : label === "人工出款" ? `<button type="button" class="link" data-manual-withdraw="${record.index}">人工出款</button>` : label==="手动确认" ? `<button type="button" class="link" data-shield-withdraw="${record.index}" data-shield-action="手动确认">手动确认</button>` : mockLink(label)).join("")}</td>
       </tr>`;
       }).join("") || '<tr><td colspan="24" style="padding:42px;text-align:center;color:var(--muted)">当前筛选条件下暂无下分记录</td></tr>';
       return `<div class="subtabs"><button class="subtab active" type="button">商户下分记录</button><button class="subtab" type="button" data-action="平台收款钱包余额">平台收款钱包余额</button></div>
@@ -2727,7 +2735,7 @@ function openManualWithdraw(index) {
         ? `<button type="button" class="btn danger small" data-crypto-recharge-repair="${escapeTierText(o.plat)}">补单</button>`
         : "";
       return `
-        <td>${o.idx}</td><td class="mono">${o.plat}</td><td class="mono">${o.channel}<br>${o.merch}</td><td>${o.name}</td><td>虚拟币充值</td><td class="mono">${o.amt}</td><td><span class="tag">${o.cur}</span></td><td>${o.fee}</td><td class="mono crypto-order-rate">${o.rate}</td><td class="mono crypto-order-float-rate">${o.floatRate}</td><td class="mono crypto-order-float-amount">${o.floatAmount}</td><td>${o.protocol}</td><td>${o.ipWhite}</td><td>${o.pool}</td><td class="mono">${o.real}</td><td class="mono">${short(o.addr, 6)}</td><td class="mono">${short(o.payAddr, 6)}</td><td class="mono crypto-order-hash" title="${escapeTierText(o.hash)}">${short(o.hash, 4)}</td><td><span class="status ${o.cls==="success"?"done":o.cls==="warning"?"processing":o.cls==="danger"?"rejected":"expired"}">${o.status}</span></td><td>${o.notify}</td><td>${o.payTime}</td><td>${o.callbackTime}</td><td>${o.remark || "—"}</td><td>${o.ip}</td><td>${o.time}</td><td class="crypto-order-actions"><button type="button" class="link" data-crypto-order-detail="${escapeTierText(o.plat)}">详情</button>${repair}</td>`;
+        <td>${o.idx}</td><td class="mono">${o.plat}</td><td class="mono">${o.channel}<br>${o.merch}</td><td>${o.name}</td><td>虚拟币充值</td><td class="mono">${o.amt}</td><td><span class="tag">${o.cur}</span></td><td>${o.fee}</td><td class="mono crypto-order-rate">${o.rate}</td><td class="mono crypto-order-float-rate">${o.floatRate}</td><td class="mono crypto-order-float-amount">${o.floatAmount}</td><td>${o.protocol}</td><td>${o.ipWhite}</td><td>${o.pool}</td><td class="mono">${o.real}</td><td class="mono">${short(o.addr, 6)}</td><td class="mono">${short(o.payAddr, 6)}</td><td class="mono crypto-order-hash" title="${escapeTierText(o.hash)}">${short(o.hash, 4)}</td><td><span class="status ${o.cls==="success"?"done":o.cls==="warning"?"processing":o.cls==="danger"?"rejected":"expired"}">${o.status}</span></td><td>${o.notify}</td><td>${o.payTime}</td><td>${o.callbackTime}</td><td>${o.remark || "—"}</td><td>${o.ip}</td><td>${o.time}</td><td class="crypto-order-actions"><button type="button" class="link" data-crypto-order-detail="${escapeTierText(o.plat)}">详情</button>${repair}${o.status==="支付成功"?`<button type="button" class="link" data-shield-notify="${escapeTierText(o.plat)}">补发通知</button>`:""}</td>`;
     }
 
     function cryptoOrderRows(orders) {
@@ -2835,6 +2843,7 @@ function openManualWithdraw(index) {
                   <span class="crypto-repair-counter" aria-hidden="true">0 / 500</span>
                 </div>
               </div>
+              ${shieldDemo.field}
             </div>
             <section class="crypto-repair-address" aria-labelledby="cryptoRepairAddressTitle">
               <h3 id="cryptoRepairAddressTitle">地址识别</h3><small>代收方向 · 本地演示</small>
@@ -2917,6 +2926,7 @@ function openManualWithdraw(index) {
           amount.focus();
           return;
         }
+        if(!shieldDemo.check(dialog))return;
         Object.assign(order, {
           real: amount.value, status: "支付成功", cls: "success",
           payTime: new Date().toLocaleString("zh-CN", { hour12: false }),
@@ -2981,6 +2991,69 @@ function openManualWithdraw(index) {
       <p style="margin:12px 0 0;color:var(--muted);font-size:12px">TRX tab 宽表金额以 TRX 为单位；合计/导出仅当前 tab 币种。</p>`;
     }
 
+    function markShieldActions(){
+      const links={
+        merchant:[["重置安全盾绑定","商户操作与绑定状态"],["调整","预付服务费调整（待核对）"]],
+        payout:[["调额","代付额度与预付调额"],["资金调整","手续费资金调整"]],
+        collect:[["调整","余额与预付调整（待核对）"]]
+      }[currentPage];
+      if(!links)return;
+      const table=document.querySelector("#pagePanel .table-wrap");
+      for(const [action,label] of links){
+        const jump=document.createElement("button");
+        jump.className="shield-jump";
+        jump.textContent="安全盾 · "+label;
+        jump.onclick=()=>table.querySelector('[data-action="'+action+'"]')?.scrollIntoView({block:"nearest",inline:"center"});
+        table.before(jump);
+      }
+    }
+    function merchantShieldAction(target){
+      const tr=target.closest("tr");
+      const i=Number(tr.dataset.merchantIndex);
+      const action=target.dataset.shieldAction;
+      const parent=parentByMerchant.get(i);
+      const fields={
+        "编辑密码":`<label>登录密码<input name="login" type="password" autocomplete="new-password" placeholder="留空则不修改"></label>
+          <label>支付密码<input name="pay" type="password" autocomplete="new-password" placeholder="留空则不修改"></label><p>仅演示，请勿输入真实密码。</p>`,
+        "查看密钥":"<p>验证通过后显示该商户的演示密钥。</p>",
+        "重置安全盾绑定":"<p>确认重置该商户的安全盾绑定？下次登录需要重新扫码。</p>",
+        "绑定到主账户":`<label>主账户<select required name="parent"><option value="">请选择主账户</option>${removedMerchants.has(5)?"":'<option value="5">云帆商户 / M00000906</option>'}</select></label>`,
+        "解绑主账户":parent===undefined?"":`<p>确认解除与 ${escapeTierText(merchants[parent].slice(0,2).join(" / "))} 的绑定？</p>`,
+        "删除":"<p>确定从本地演示列表删除该商户吗？</p>"
+      };
+      shieldDemo.prompt({
+        title:action,target:merchants[i].slice(0,2).join(" / "),fields:fields[action],
+        submit:action==="查看密钥"?"验证并查看":"确定",
+        validate:data=>{
+          if(action==="编辑密码"&&!data.get("login").trim()&&!data.get("pay").trim())return "请至少填写一项密码";
+          if(action==="删除"&&[...parentByMerchant.values()].includes(i))return "请先解绑子商户";
+        },
+        done:data=>{
+          if(action==="查看密钥")return "DEMO-KEY-"+merchants[i][1];
+          if(action==="绑定到主账户")parentByMerchant.set(i,Number(data.get("parent")));
+          if(action==="解绑主账户"||action==="删除")parentByMerchant.delete(i);
+          if(action==="删除")removedMerchants.add(i);
+          if(action==="重置安全盾绑定")tr.querySelector(".op-links").previousElementSibling.textContent="待绑定";
+          if(["绑定到主账户","解绑主账户","删除"].includes(action))renderPage();
+          showToast("已模拟"+action);
+        }
+      });
+    }
+
+    function previewShieldAction(target){
+      const tr=target.closest("tr");
+      const column=tr.closest("table").tHead.rows[0].cells[target.closest("td").cellIndex].textContent;
+      const currency=target.closest(".asset-line")?.querySelector(".tag")?.textContent||"";
+      shieldDemo.prompt({
+        title:currency+" "+column+" · "+target.dataset.action,
+        target:tr.cells[1].textContent+" / "+tr.cells[2].textContent,
+        fields:`<label>调整方向<select><option>增加</option><option>扣减</option></select></label>
+          <label>调整金额<input name="amount" type="number" min="0.000001" step="0.000001" placeholder="请输入调整金额" required></label>
+          <label>备注<textarea rows="2" maxlength="500"></textarea></label><p>仅演示验证，不变更余额或额度。</p>`,
+        done:()=>{showToast("安全盾验证通过，未变更资金")}
+      });
+    }
+
     function renderPage() {
       const meta = pageMeta[currentPage];
       document.title = `蓝盛支付 - ${meta.title}`;
@@ -2998,6 +3071,7 @@ function openManualWithdraw(index) {
         daily: dailyPage
       };
       document.getElementById("pagePanel").innerHTML = renderers[currentPage]();
+      markShieldActions();
       renderSidebar();
       renderTabs();
       if (currentPage === "recharge") setupRechargePage();
@@ -3036,6 +3110,19 @@ function openManualWithdraw(index) {
     document.addEventListener("click", (event) => {
       const target = event.target.closest("button");
       if (!target) return;
+      if(target.dataset.shieldNotify){
+        return shieldDemo.prompt({title:"补发通知商户",target:target.dataset.shieldNotify,done:()=>{showToast("已模拟补发通知，订单状态不变")}});
+      }
+      if(target.dataset.shieldWithdraw!==undefined){
+        const row=withdrawRows[Number(target.dataset.shieldWithdraw)];
+        if(!row||row[10]!=="待确认")return;
+        return shieldDemo.prompt({title:"商户下分 · 手动确认",target:row[1]+" · "+row[3],
+          done:()=>{
+            if(row[10]!=="待确认")return;
+            row[10]="已确认";row[11]="手动确认";row[13]="出款　取消";
+            renderPage();showToast("已模拟手动确认，待出款");
+          }});
+      }
       if (target.dataset.cryptoOrderDetail !== undefined) {
         openCryptoOrderDetail(target);
         return;
@@ -3295,6 +3382,8 @@ function openManualWithdraw(index) {
         return;
       }
       const action = target.dataset.action;
+      if(target.dataset.shieldAction&&target.closest("[data-merchant-index]"))return merchantShieldAction(target);
+      if (["调额","调整","资金调整"].includes(action) && target.closest("#pagePanel tbody")) return previewShieldAction(target);
       if (action) showToast(`现状页面：${action} 不执行真实业务操作`);
     });
     document.addEventListener("change", (event) => {

@@ -21,3 +21,5 @@ button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-v
 body:not(.mrq-no-tabs) #toast {bottom:calc(var(--tabs-h) + 12px);pointer-events:none}
 .mrq-tabs button:active {opacity:.55}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+button[data-shield-me]{outline:1.5px solid #e53645;outline-offset:-2px;border-radius:8px}

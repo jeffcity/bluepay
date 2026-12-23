@@ -306,7 +306,14 @@
     function showOrderReminder(count=orders.filter(item=>item.status==='待处理').length){const enabled=document.querySelector('[data-switch="reminder"]').getAttribute('aria-checked')==='true';const visible=enabled&&Number.isSafeInteger(count)&&count>0;$('orderReminderMessage').textContent=visible?`当前有 ${count} 条未处理订单，请及时处理`:'';$('orderReminder').classList.toggle('show',visible)}
     function clearReminderStartup(){clearTimeout(reminderStartupTimer);clearTimeout(reminderStartupHideTimer)}
     $('closeOrderReminder').onclick=()=>{clearReminderStartup();$('orderReminder').classList.remove('show')};
-    document.querySelectorAll('.switch').forEach(button=>button.addEventListener('click',()=>{button.classList.toggle('on');button.setAttribute('aria-checked',String(button.classList.contains('on')));if(button.dataset.switch==='reminder'){clearReminderStartup();showOrderReminder();return}toast(button.getAttribute('aria-label')+(button.classList.contains('on')?'已开启':'已关闭'))}));
+    document.querySelectorAll('.switch').forEach(button=>button.addEventListener('click',()=>{
+      if(button.dataset.switch==='merchant'){
+        const next=!button.classList.contains('on');
+        return shieldDemo.prompt({title:'商户端维护',target:(next?'开启':'关闭')+'商户端维护',done:()=>{
+          button.classList.toggle('on',next);button.setAttribute('aria-checked',String(next));toast('商户端维护已模拟切换');
+        }});
+      }
+      button.classList.toggle('on');button.setAttribute('aria-checked',String(button.classList.contains('on')));if(button.dataset.switch==='reminder'){clearReminderStartup();showOrderReminder();return}toast(button.getAttribute('aria-label')+(button.classList.contains('on')?'已开启':'已关闭'))}));
     const editableRateCurrencies=['USDT','TRX'];let rateDraftEnabled={...beautyRateSettings.defaultEnabled};
     function renderRateSummary(){const enabled=beautyRateSettings.defaultEnabled;$('rateValue').textContent=`USDT/CNY ${enabled.USDT?`默认 ${money(beautyRateSettings.USDT)}`:'线上查询'} / TRX/CNY ${enabled.TRX?`默认 ${money(beautyRateSettings.TRX,4)}`:'未启用'}`}
     function renderDefaultChoices(){document.querySelectorAll('[data-rate-currency]').forEach(button=>{const currency=button.dataset.rateCurrency,active=Boolean(rateDraftEnabled[currency]);button.classList.toggle('active',active);button.setAttribute('aria-checked',String(active));button.textContent=active?'默认':'设为默认'})}

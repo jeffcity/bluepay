@@ -18,7 +18,10 @@ async function readDocument(document) {
   if (!file.startsWith(`${src}${path.sep}`)) {
     throw new Error(`页面源越界：${document.source}`);
   }
-  return readFile(file, "utf8");
+  const html = await readFile(file, "utf8");
+  if (!html.includes("__USER_QR_LIB__")) return html;
+  const qr = await readFile(path.join(root, "node_modules/qrcode-generator/qrcode.js"), "utf8");
+  return html.replace("__USER_QR_LIB__", () => qr);
 }
 
 const catalog = JSON.parse(
@@ -59,7 +62,7 @@ const bundle = await build({
   }
 });
 const bundled = name => bundle.outputFiles.find(file => path.basename(file.path) === name).text;
-// Only the account frame needs the offline Authenticator and QR libraries.
+// Bundle the offline demonstration QR generator in the H5 account frame.
 h5.account = {
   js: bundled("account.js"),
   css: await readFile(path.join(src, "h5/account.css"), "utf8")
@@ -72,12 +75,14 @@ h5.snow = {
 h5.baseStyles = bundled("snow.css");
 // Only the corresponding admin frames get these offline, redacted records.
 const beautyAdmin = JSON.parse(await readFile(path.join(src, "admin/beauty-test-data.json"), "utf8"));
+const shield = await readFile(path.join(src, "shell/shield.html"), "utf8");
 const template = await readFile(
   path.join(src, "shell/index.template.html"),
   "utf8"
 );
 const output = template
   .replace("__BEAUTY_ADMIN_DATA__", () => safeJson(beautyAdmin))
+  .replace("__SHIELD__", () => safeJson(shield))
   .replace("__H5__", () => safeJson(h5))
   .replace("__PROJECT__", () => safeJson(catalog.project))
   .replace("__MODULES__", () => safeJson(catalog.modules))
@@ -85,7 +90,7 @@ const output = template
   .replace("__PAGES__", () => safeJson(catalog.pages))
   .replace("__DOCUMENTS__", () => safeJson(documents));
 
-if (/__(?:PROJECT|MODULES|NAV|PAGES|DOCUMENTS|H5|BEAUTY_ADMIN_DATA)__/.test(output)) {
+if (/__(?:PROJECT|MODULES|NAV|PAGES|DOCUMENTS|H5|SHIELD|BEAUTY_ADMIN_DATA)__/.test(output)) {
   throw new Error("模板占位符未完全替换");
 }
 if (/\/Users\/|file:\/\//.test(output)) {

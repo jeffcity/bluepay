@@ -1,5 +1,4 @@
 // Local preview only. No real account credentials or remote QR service.
-import { TOTP, Secret } from 'otpauth';
 import qrcode from 'qrcode-generator';
 (() => {
   const h5 = window.mrqH5;
@@ -39,99 +38,41 @@ import qrcode from 'qrcode-generator';
       }
     };
   }
-  function googleSetup(otp) {
-    const qr = qrcode(0, 'M');
-    qr.addData(otp.toString());
-    qr.make();
-    const svg = qr.createSvgTag({scalable:true, title:'谷歌验证器绑定二维码'});
-    return `<figure class="google-setup">
-        <figcaption>请使用 Google Authenticator 扫描二维码</figcaption>
-        ${svg}
-      </figure>
-      <div class="form-row">
-        <label for="googleSetupKey">谷歌密钥</label>
-        <div class="google-key-row">
-          <output id="googleSetupKey">${otp.secret.base32}</output>
-          <button type="button" id="copyGoogleKey">${icon('copy')}<span>复制密钥</span></button>
-        </div>
-        <p class="small">同一部手机上，可复制密钥到验证器手动添加。</p>
-      </div>`;
-  }
-
-  function googleLoginRow(after) {
-    const { state } = h5;
+  function shieldLoginRow(after) {
+    const {state} = h5;
     const id = state.merchant;
-    const profile = merchantProfile(merchant(getState(), id));
-    const settings = state.googleLoginByMerchant ??= new Map();
-    const login = settings.get(id) ?? {
-      enabled:Boolean(profile.google), bound:Boolean(profile.google || profile.googleTime)
-    };
-    after.insertAdjacentHTML('afterend', `<button type="button" role="switch" class="service-row" id="googleLoginSwitch"
-      aria-label="启用谷歌验证" aria-describedby="googleLoginHint" aria-haspopup="dialog">
-      <span>${icon('shield')}</span>
-      <b>启用谷歌验证<small id="googleLoginHint"></small></b>
-      <i aria-hidden="true"></i></button>`);
-    const toggle = $('googleLoginSwitch');
-    function sync() {
-      toggle.setAttribute('aria-checked', String(login.enabled));
-      $('googleLoginHint').textContent = login.enabled ? '登录时需输入谷歌验证码' : '为登录开启双重验证';
-    }
+    const bound = state.shieldBindings ??= new Set();
+    after.insertAdjacentHTML('afterend', `<button type="button" class="service-row" id="shieldLogin" aria-haspopup="dialog">
+      <span>${icon('shield')}</span><b>安全盾验证<small id="shieldHint"></small></b></button>`);
+    const sync = () => $('shieldHint').textContent=bound.has(id)?'已绑定':'待绑定';
     sync();
-    toggle.onclick = () => {
-      const action = login.enabled ? '关闭' : '启用';
-      const first = !login.bound;
-      // Keep an unfinished scan valid on cancel. Never write this temporary key to disk.
-      login.key ??= new Secret({size:20}).base32;
-      settings.set(id, login);
-      const otp = new TOTP({
-        issuer:'MeiRenBridge Demo', label:id, secret:login.key,
-        algorithm:'SHA1', digits:6, period:30
+    const show = (html, caption, next) => {
+      openModal('安全盾验证',`<div class="shield-step">${html}</div>
+        <div class="actions"><button type="button" class="btn" id="dismissShield">取消</button>
+        <button type="button" class="btn primary" id="nextShield">${caption}</button></div>`);
+      $('dismissShield').onclick=closeModal;
+      $('nextShield').onclick=()=>{if(state.merchant===id)next();else closeModal()};
+    };
+    function code(){
+      const demo=String(100000+Math.floor(Math.random()*900000));
+      show(`<label>安全盾临时码<input id="shieldOtp" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="请输入6位安全盾临时码"></label>
+        <p>本次演示码 ${demo}，请勿输入真实临时码。</p><div id="shieldError" role="alert"></div>`,'验证登录',()=>{
+        if($('shieldOtp').value!==demo){$('shieldError').textContent='安全盾临时码错误';return}
+        closeModal();toast('模拟登录成功');
       });
-      openModal(first ? '绑定谷歌验证器' : action + '谷歌验证', `<form id="googleLoginForm" autocomplete="off" novalidate>
-        ${first ? googleSetup(otp) : `<p class="account-note">${login.enabled ? '关闭后，登录时无需输入谷歌验证码。' : '启用后，登录时需输入谷歌验证码。'}
-          <br>仅限本地演示，请勿输入真实账号的验证码。</p>`}
-        <div class="form-row"><label for="googleDemoCode">谷歌验证码</label>
-          <div class="google-code-row">
-            <input type="text" id="googleDemoCode" inputmode="numeric" autocomplete="off" maxlength="6" required
-              aria-describedby="googleLoginError" placeholder="请输入 6 位验证码">
-            <button type="button" class="btn" id="fillDemoCode">填入演示码</button>
-          </div>
-          <p id="googleLoginError" role="alert"></p></div>
-        ${first ? '<p class="google-demo-note">仅供本机演示，刷新页面后需重新绑定。</p>' : ''}
-        <div class="actions"><button type="button" class="btn" id="googleLoginCancel">取消</button>
-          <button class="btn primary">${first ? '绑定并启用' : '确认' + action}</button></div></form>`);
-      const code = $('googleDemoCode'), error = $('googleLoginError');
-      const form = $('googleLoginForm');
-      form.closest('.modal').scrollTop = 0;
-      if (first) {
-        const copy = $('copyGoogleKey');
-        copy.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(login.key);
-            copy.querySelector('span').textContent = '已复制';
-          } catch {
-            if (copy.isConnected) toast('请长按密钥复制');
-          }
-        };
-      }
-      $('googleLoginCancel').onclick = closeModal;
-      code.oninput = () => { error.textContent = ''; code.removeAttribute('aria-invalid'); };
-      $('fillDemoCode').onclick = () => { code.value = otp.generate(); code.oninput(); };
-      form.onsubmit = event => {
-        event.preventDefault();
-        if (state.merchant !== id || !toggle.isConnected || !form.isConnected) return;
-        if (!/^\d{6}$/.test(code.value) || otp.validate({token:code.value, window:1}) === null) {
-          error.textContent = code.value ? '验证码错误或已过期，请重新输入' : '请输入 6 位谷歌验证码';
-          code.setAttribute('aria-invalid', 'true');
-          code.focus();
-          return;
-        }
-        login.bound = true;
-        login.enabled = !login.enabled;
-        sync();
-        closeModal();
-        toast('本机已' + action + '谷歌验证');
-      };
+    }
+    function confirm(){
+      show('<p>请在安全盾 App 中允许本次登录</p><button class="btn" id="denyShield">模拟拒绝</button>','模拟允许登录',code);
+      $('denyShield').onclick=()=>{closeModal();toast('已拒绝本次登录')};
+    }
+    $('shieldLogin').onclick=()=>{
+      if(bound.has(id))return confirm();
+      const qr=qrcode(0,'M');
+      qr.addData('BLUEPAY-DEMO/BIND/'+id+'/'+crypto.randomUUID());qr.make();
+      show(`<figure class="shield-setup"><figcaption>请用安全盾 App 扫码绑定</figcaption>
+        ${qr.createSvgTag({scalable:true,title:'安全盾绑定二维码（演示）'})}</figure>演示二维码，不会绑定真实设备。`,'模拟扫码成功',()=>{
+        bound.add(id);sync();confirm();
+      });
     };
   }
   function urls() {
@@ -177,7 +118,7 @@ import qrcode from 'qrcode-generator';
     for (const node of document.querySelectorAll('[data-account-link]')) {
       const name = node.textContent.trim();
       node.onclick = actions[name];
-      if (name==='修改密码') googleLoginRow(node);
+      if (name==='修改密码') shieldLoginRow(node);
       if (name==='我的工单' && h5.unreadTickets()) {
         const badge = document.createElement('b');
         badge.className = 'ticket-badge';
