@@ -100,6 +100,43 @@
       border-radius: 4px; resize: vertical; }
     .form-item textarea:focus { outline: none; border-color: var(--primary); }
     .form-item .ctrl.focus-ring { border-color: var(--primary); box-shadow: 0 0 0 1px rgba(64,158,255,.2); }
+    [hidden] { display: none !important; }
+    .change-mark { outline: 1px solid #f56c6c; outline-offset: 2px; border-radius: 4px; }
+    .merchant-picker { position: relative; }
+    .merchant-input { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 32px;
+      padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; cursor: text; }
+    .merchant-input:focus-within { border-color: var(--primary); }
+    #merchant-chips { display: contents; }
+    #m-merchant { flex: 1 1 148px; min-width: 0; height: 24px; border: none; outline: none; padding: 0 2px; }
+    #merchant-options { position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 4;
+      max-height: 164px; overflow: auto; padding: 4px 0; background: white; border: 1px solid var(--line);
+      box-shadow: 0 3px 12px #22345122; border-radius: 4px; }
+    #merchant-options label { display: flex; align-items: center; gap: 8px; padding: 0 10px; cursor: pointer; }
+    #merchant-options label:hover, #merchant-options label:focus-within { background: #f5f7fa; }
+    #merchant-options input { margin: 0; accent-color: var(--primary); }
+    #merchant-options small { color: var(--muted); }
+    #merchant-empty { padding: 8px; text-align: center; color: var(--muted); }
+    .merchant-list { white-space: normal; max-width: 250px; min-width: 105px; }
+    @media (max-width: 900px) {
+      .table-wrap :is(th, td):is(:nth-child(-n+6), :last-child) { padding-inline: 9px; }
+      .table-wrap .merchant-list { width: 98px; min-width: 98px; overflow-wrap: anywhere; }
+    }
+    td.merchant-list { position: relative; }
+    .merchant-list::after { content: ""; position: absolute; inset: -1px 0 0;
+      border-inline: 2px solid #e53645; pointer-events: none; }
+    th.merchant-list::after { top: 0; border-top: 2px solid #e53645; }
+    #tbody tr:last-child .merchant-list::after,
+    .table-wrap table:not(:has(tbody tr)) th.merchant-list::after { border-bottom: 2px solid #e53645; }
+    .table-wrap :is(th,td):last-child { position: sticky; right: 0; background: white; box-shadow: -4px 0 8px #22345109; }
+    .table-wrap th:last-child { background: #fafafa; }
+    .tag.pending { background: #fdf6ec; color: #b88230; border-color: #f5dab1; }
+    #review { width: min(680px, 95%); border: 0; padding: 0; color: var(--text); border-radius: 6px; }
+    #review::backdrop { background: rgba(0,0,0,.45); }
+    #review table { min-width: 0; table-layout: fixed; }
+    #review th:first-child { width: 24%; }
+    #review :is(th,td) { white-space: normal; overflow-wrap: anywhere; }
+    #review td:last-child { background: #ecf5ff; color: #2567ae; }
+    #review h3 { font-size: 16px; margin: 16px 20px; }
     .hint { margin: 0 0 12px; padding: 8px 12px; background: #fdf6ec; border: 1px solid #f5dab1;
       border-radius: 4px; color: #b88230; font-size: 12px; }
     .err { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
@@ -176,7 +213,7 @@
                 <th>分层标记</th>
                 <th>池类型</th>
                 <th>名称</th>
-                <th>商户号</th>
+                <th class="merchant-list">商户号</th>
                 <th>币种</th>
                 <th>收款钱包地址</th>
                 <th>协议类型</th>
@@ -244,6 +281,16 @@
               <div class="err" id="e-owner">请选择地址归属</div>
             </div>
           </div>
+          <div class="form-item" id="merchant-row" hidden>
+            <label for="m-merchant">商户号</label>
+            <div class="field merchant-picker" id="merchant-picker">
+              <div class="merchant-input change-mark">
+                <span id="merchant-chips"></span>
+                <input type="search" id="m-merchant" autocomplete="off" placeholder="搜索商户号（选填，可多选）" aria-controls="merchant-options" />
+              </div>
+              <div id="merchant-options" role="group" aria-label="蓝盛商户" hidden></div>
+            </div>
+          </div>
           <div class="form-item">
             <label>池类型</label>
             <div class="field">
@@ -285,7 +332,17 @@
       </div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+  <dialog id="review" aria-labelledby="review-title">
+    <h3 id="review-title">地址修改审核</h3>
+    <table>
+      <thead><tr><th>修改项</th><th>当前生效</th><th>申请修改为</th></tr></thead>
+      <tbody id="review-diff"></tbody>
+    </table>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="review-close">关闭</button>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
     const OWNERS = [
@@ -309,12 +366,36 @@
       }
     };
 
+    // 与蓝盛后台商户管理的示例商户一致。
+    const merchants = [
+      ["M00000901", "远航商户"], ["M00000902", "北辰商户"], ["M00000903", "星河商户"],
+      ["M00000904", "晨曦商户"], ["M00000905", "启明商户"], ["M00000906", "云帆商户"]
+    ];
+    const selected = new Set();
+    const merchantIds = r => r.merchantIds ?? (r.merchantId ? [r.merchantId] : []);
+    let editing = null;
+    const storageKey = "bluepay.demo.wallet-address.v1";
     let rows = [
       { owner: "LAN_SHENG_MERCHANT", sign: "", layer: "", pool: null, name: "蓝盛商户代付充值", merchantId: "", currency: "USDT", address: "TKVYYssHkxL7dQ7ki3HLbY3PJ7Lca47G...", protocol: "TRC20", status: 1, used: 0, occ: 0, avail: 1, rate: 0, audit: 2, remark: "TG@sanbao7771", time: "2026/07/20 10:12:03" },
       { owner: "LAN_SHENG_MERCHANT", sign: "", layer: "", pool: null, name: "蓝盛商户代付充值", merchantId: "", currency: "USDT", address: "TKVYYssHkxL7dQ7ki3HLbY3PJ7Lca47G...", protocol: "TRC20", status: 1, used: 0, occ: 0, avail: 1, rate: 0, audit: 2, remark: "充值1", time: "2026/07/18 09:00:11" },
       { owner: "LAN_SHENG", sign: "", layer: "LS-USDT-N-L1", pool: 0, name: "蓝盛", merchantId: "", currency: "USDT", address: "TKVYYssHkxL7dQ7ki3HLbY3PJ7Lca47G...", protocol: "TRC20", status: 1, used: 2, occ: 3, avail: 8, rate: 20, audit: 2, remark: "测试", time: "2026/07/15 14:22:40" },
       { owner: "LAN_SHENG", sign: "", layer: "LS-TRX-N-L1", pool: 0, name: "蓝盛-TRX主池", merchantId: "", currency: "TRX", address: "TXk9rF2vN8pLqW3yH5jD6sA1cE4gB7iO0uZf3Qz", protocol: "TRON", status: 1, used: 1, occ: 1, avail: 12, rate: 7.69, audit: 2, remark: "TRX 专用地址（不可用于 USDT）", time: "2026/08/10 18:30:00", isNew: true }
     ];
+
+    // 仅在本次浏览会话保留演示数据，刷新后未审核的内容仍待审核。
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey));
+      if (Array.isArray(saved)) rows = saved;
+    } catch {}
+    function saveRows() {
+      try { sessionStorage.setItem(storageKey, JSON.stringify(rows)); } catch {}
+      render();
+    }
+    function escapeText(value) {
+      const span = document.createElement("span");
+      span.textContent = value;
+      return span.innerHTML;
+    }
 
     const $ = (id) => document.getElementById(id);
     const toast = (msg) => {
@@ -350,6 +431,79 @@
       return (bag[pool] || []).map((item) => ({ value: `${prefix}-${item.code}`, desc: item.desc }));
     }
 
+    function drawMerchants() {
+      const query = $("m-merchant").value.trim().toUpperCase();
+      $("merchant-chips").replaceChildren();
+      for (const id of selected) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "tag blue";
+        chip.textContent = id + " ×";
+        chip.setAttribute("aria-label", "移除 " + id);
+        chip.onclick = () => {
+          selected.delete(id);
+          $("m-merchant").focus();
+          drawMerchants();
+        };
+        $("merchant-chips").append(chip);
+      }
+      const options = $("merchant-options");
+      let matches = 0;
+      for (const box of options.querySelectorAll("input")) {
+        box.checked = selected.has(box.value);
+        box.parentElement.hidden = !box.value.includes(query);
+        if (!box.parentElement.hidden) matches++;
+      }
+      $("merchant-empty").hidden = matches > 0;
+    }
+
+    function initMerchantPicker() {
+      const picker = $("merchant-picker"), search = $("m-merchant"), options = $("merchant-options");
+      options.innerHTML = merchants.map(([id, name]) =>
+        `<label><input type="checkbox" value="${id}">${id}<small>${name}</small></label>`
+      ).join("") + '<div id="merchant-empty" hidden>未找到匹配的商户号</div>';
+      const open = () => { options.hidden = false; };
+      const close = () => { options.hidden = true; search.value = ""; drawMerchants(); };
+      options.onmousedown = e => {
+        if (e.target.tagName !== "INPUT") e.preventDefault();
+      };
+      search.onfocus = search.onclick = open;
+      search.oninput = () => { open(); drawMerchants(); };
+      picker.querySelector(".merchant-input").onclick = e => {
+        if (!e.target.closest("button")) { search.focus(); open(); }
+      };
+      options.onchange = ({target}) => {
+        if (target.checked) selected.add(target.value);
+        else selected.delete(target.value);
+        search.value = "";
+        drawMerchants();
+      };
+      picker.onkeydown = e => {
+        if (e.key === "Escape") { e.preventDefault(); search.focus(); close(); }
+        if (e.target === search && (e.key === "ArrowDown" || e.key === "Enter")) {
+          e.preventDefault();
+          open();
+          const first = options.querySelector("label:not([hidden]) input");
+          if (e.key === "ArrowDown") first?.focus();
+          else first?.click();
+        }
+      };
+      picker.onfocusout = () => requestAnimationFrame(() => {
+        if (!picker.contains(document.activeElement) && !options.hidden) close();
+      });
+      document.addEventListener("pointerdown", e => {
+        if (!picker.contains(e.target) && !options.hidden) close();
+      });
+    }
+
+    function resetMerchants(ids = []) {
+      selected.clear();
+      ids.forEach(id => selected.add(id));
+      $("m-merchant").value = "";
+      $("merchant-options").hidden = true;
+      drawMerchants();
+    }
+
     function syncModalDeps() {
       const owner = $("m-owner").value;
       const poolEl = $("m-pool");
@@ -358,6 +512,9 @@
       const needPool = ownerNeedsPool(owner);
       const mei = ownerIsMeiRen(owner);
 
+      $("merchant-row").hidden = owner !== "LAN_SHENG";
+      $("m-owner").classList.toggle("change-mark", !$("merchant-row").hidden);
+      if ($("merchant-row").hidden) resetMerchants();
       poolEl.disabled = !needPool;
       if (!needPool) poolEl.value = "";
       const pool = poolEl.value;
@@ -414,24 +571,80 @@
       } else {
         $("e-address").textContent = "请输入收款钱包地址";
       }
-      if (addr.trim() && rows.some((r) => r.address === addr.trim() && r.currency !== $("m-currency").value)) {
+      if (addr.trim() && conflicts(addr.trim(), $("m-currency").value)) {
         $("e-address").textContent = "同一地址不能同时绑定不同币种";
         show("e-address");
       }
       return ok;
     }
 
-    function openModal(prefillOwner, prefillCurrency = "TRX") {
-      $("m-name").value = "";
-      $("m-currency").value = prefillCurrency;
-      $("m-protocol").value = prefillCurrency === "TRX" ? "TRON" : "TRC20";
-      $("m-owner").value = prefillOwner || "";
-      $("m-pool").value = "";
-      $("m-sign").value = "";
-      $("m-address").value = "";
+    function conflicts(address, currency) {
+      return rows.some(r => r.address === address && r.currency !== currency);
+    }
+
+    function openModal(row = null) {
+      if (row?.pending) return;
+      editing = row;
+      $("modalTitle").textContent = row ? "编辑地址" : "新增地址";
+      $("btn-ok").textContent = row ? "提交审核" : "确定";
+      $("btn-ok").classList.toggle("change-mark", !!row);
+      $("m-name").value = row?.name ?? "";
+      $("m-currency").value = row?.currency ?? "TRX";
+      $("m-protocol").value = row?.protocol ?? "TRON";
+      $("m-owner").value = row?.owner ?? "LAN_SHENG";
+      $("m-pool").value = row?.pool ?? "";
+      $("m-sign").value = row?.sign ?? "";
+      $("m-address").value = row?.address ?? "";
+      resetMerchants(row ? merchantIds(row) : []);
       clearErr();
       syncModalDeps();
+      $("m-layer").value = row?.layer ?? "";
       $("mask").classList.add("show");
+    }
+
+    const fields = {
+      name: "名称", currency: "币种", protocol: "协议类型", owner: "地址归属",
+      merchantIds: "商户号", pool: "池类型", layer: "分层标记", sign: "地址池标识", address: "收款钱包地址"
+    };
+    function fieldText(row, key) {
+      if (key === "owner") return OWNER_LABEL[row.owner];
+      if (key === "merchantIds") return [...merchantIds(row)].sort().join("、");
+      if (key === "pool") return ["普通池", "白名单池"][row.pool] ?? "";
+      return row[key] ?? "";
+    }
+    const changes = (row, next) => Object.keys(fields).filter(key => fieldText(row, key) !== fieldText(next, key));
+
+    function openReview(row) {
+      if (!row?.pending) return;
+      $("review-title").textContent = "待审核的修改" + " · " + row.name;
+      $("review-diff").replaceChildren();
+      for (const key of changes(row, row.pending)) {
+        const tr = $("review-diff").insertRow();
+        for (const value of [fields[key], fieldText(row, key), fieldText(row.pending, key)]) {
+          tr.insertCell().textContent = value || "—";
+        }
+      }
+      $("review").showModal();
+    }
+
+    function submitChange(row, next) {
+      if (row.pending || !changes(row, next).length) return false;
+      row.pending = next;
+      return true;
+    }
+
+    // 仅模拟原审核流程返回的结果，地址维护页面不提供审批操作。
+    function resolveChange(row, approved) {
+      if (!row?.pending) return false;
+      if (approved) {
+        const next = row.pending;
+        if (conflicts(next.address, next.currency)) return false;
+        Object.assign(row, next);
+        delete row.merchantId;
+      }
+      delete row.pending;
+      row.changeRejected = !approved;
+      return true;
     }
 
     function closeModal() { $("mask").classList.remove("show"); }
@@ -448,7 +661,10 @@
         : '<span class="tag red">禁用</span>';
     }
 
-    function auditTag(a) {
+    function auditTag(row) {
+      if (row.pending) return '<span class="tag pending">修改待审核</span>';
+      if (row.changeRejected) return '<span class="tag red">修改已驳回</span>';
+      const a = row.audit;
       if (a === 2) return '<span class="tag green">审核通过</span>';
       if (a === 3) return '<span class="tag red">审核驳回</span>';
       return "-";
@@ -457,12 +673,12 @@
     function layerCell(r) {
       if (!ownerNeedsPool(r.owner) || !r.layer) return "-";
       const desc = layersFor(r.owner, r.pool).find((x) => x.value === r.layer)?.desc || "";
-      return `<div class="layer-cell"><b>${r.layer}</b>${desc ? `<small>${desc}</small>` : ""}</div>`;
+      return `<div class="layer-cell"><b>${escapeText(r.layer)}</b>${desc ? `<small>${escapeText(desc)}</small>` : ""}</div>`;
     }
 
     function render() {
       const name = $("f-name").value.trim();
-      const merchant = $("f-merchant").value.trim();
+      const merchant = $("f-merchant").value.trim().toUpperCase();
       const currency = $("f-currency").value;
       const protocol = $("f-protocol").value;
       const status = $("f-status").value;
@@ -472,7 +688,7 @@
 
       const list = rows.filter((r) => {
         if (name && !r.name.includes(name)) return false;
-        if (merchant && !(r.merchantId || "").includes(merchant)) return false;
+        if (merchant && !merchantIds(r).some(id => id.toUpperCase().includes(merchant))) return false;
         if (currency && r.currency !== currency) return false;
         if (protocol && r.protocol !== protocol) return false;
         if (status !== "" && String(r.status) !== status) return false;
@@ -484,26 +700,33 @@
 
       $("tbody").innerHTML = list.map((r) => `
         <tr>
-          <td>${OWNER_LABEL[r.owner] || r.owner || "-"}</td>
-          <td>${r.sign || "-"}</td>
+          <td>${escapeText(OWNER_LABEL[r.owner] || r.owner || "-")}</td>
+          <td>${escapeText(r.sign || "-")}</td>
           <td>${layerCell(r)}</td>
           <td>${poolTag(r.pool)}</td>
-          <td>${r.name}</td>
-          <td>${r.merchantId || "-"}</td>
-          <td>${r.currency}</td>
-          <td class="mono">${r.address}</td>
-          <td>${r.protocol}</td>
+          <td>${escapeText(r.name)}</td>
+          <td class="merchant-list">${escapeText(merchantIds(r).join("、") || "-")}</td>
+          <td>${escapeText(r.currency)}</td>
+          <td class="mono">${escapeText(r.address)}</td>
+          <td>${escapeText(r.protocol)}</td>
           <td>${statusTag(r.status)}</td>
-          <td>${r.used ?? "-"}</td>
-          <td>${r.occ > 0 ? `<button type="button" class="link">${r.occ}</button>` : "0"}</td>
-          <td>${r.avail ?? "-"}</td>
+          <td>${escapeText(r.used ?? "-")}</td>
+          <td>${r.occ > 0 ? `<button type="button" class="link">${escapeText(r.occ)}</button>` : "0"}</td>
+          <td>${escapeText(r.avail ?? "-")}</td>
           <td>${r.rate == null ? "-" : Number(r.rate).toFixed(2) + "%"}</td>
-          <td>${auditTag(r.audit)}</td>
-          <td>${r.remark || "-"}</td>
-          <td>${r.time || "-"}</td>
-          <td><button type="button" class="link" data-edit>编辑</button></td>
+          <td>${auditTag(r)}</td>
+          <td>${escapeText(r.remark || "-")}</td>
+          <td>${escapeText(r.time || "-")}</td>
+          <td>${r.pending
+            ? `<button type="button" class="link change-mark" data-review>查看修改</button>`
+            : '<button type="button" class="link" data-edit>编辑</button>'}</td>
         </tr>
       `).join("");
+      $("tbody").onclick = e => {
+        const row = list[e.target.closest("tr")?.sectionRowIndex];
+        if (row && e.target.matches("[data-edit]")) openModal(row);
+        if (row && e.target.matches("[data-review]")) openReview(row);
+      };
       $("page-info").textContent = `共 ${list.length} 条`;
     }
 
@@ -513,7 +736,9 @@
       }
       fillOwnerSelect($("f-owner"), true);
       fillOwnerSelect($("m-owner"), true);
-      $("btn-add").onclick = () => openModal("LAN_SHENG");
+      initMerchantPicker();
+      $("btn-add").onclick = () => openModal();
+      $("review-close").onclick = () => $("review").close();
       $("btn-export").onclick = () => toast("已导出");
       $("btn-search").onclick = render;
       $("btn-reset").onclick = () => {
@@ -530,23 +755,31 @@
         syncModalDeps();
       };
       $("m-pool").onchange = syncModalDeps;
-      $("m-address").addEventListener("input", () => {
-        // strip spaces as user types hint (validation still blocks remaining spaces)
-      });
       $("btn-ok").onclick = () => {
         if (!validate()) return;
         const owner = $("m-owner").value;
         const pool = $("m-pool").value === "" ? null : Number($("m-pool").value);
-        rows = [{
+        const next = {
           owner,
           sign: ownerIsMeiRen(owner) ? $("m-sign").value.trim() : "",
           layer: ownerNeedsPool(owner) ? $("m-layer").value : "",
           pool: ownerNeedsPool(owner) ? pool : null,
           name: $("m-name").value.trim(),
-          merchantId: "",
+          merchantIds: owner === "LAN_SHENG" ? [...selected] : [],
           currency: $("m-currency").value,
           address: $("m-address").value.trim(),
           protocol: $("m-protocol").value,
+        };
+        if (editing) {
+          if (editing.pending) return;
+          if (!submitChange(editing, next)) return toast("请先修改地址信息");
+          closeModal();
+          saveRows();
+          toast("已提交审核，原配置继续生效");
+          return;
+        }
+        rows.unshift({
+          ...next,
           status: 1,
           used: 0,
           occ: 0,
@@ -556,17 +789,11 @@
           remark: $("m-currency").value === "TRX" ? "TRX 专用地址（不可用于 USDT）" : "",
           time: new Date().toISOString().slice(0, 19).replace("T", " ").replace(/-/g, "/"),
           isNew: $("m-currency").value === "TRX"
-        }, ...rows];
+        });
         closeModal();
-        render();
+        saveRows();
         toast("已新增地址");
       };
-      $("tbody").addEventListener("click", (e) => {
-        if (e.target.matches("[data-edit]")) {
-          openModal();
-          toast("请修改地址信息");
-        }
-      });
 
       render();
     }

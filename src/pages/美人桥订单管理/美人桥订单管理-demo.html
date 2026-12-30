@@ -385,11 +385,5 @@
     renderRateSummary();render();reminderStartupTimer=setTimeout(()=>showOrderReminder(),350);reminderStartupHideTimer=setTimeout(()=>$('orderReminder').classList.remove('show'),3800);
   </script>
 
-  <!-- LOCAL_REVIEW_ORDER_REMINDER_START: 本地评审层，正式提交前整体移除 -->
-  <style>
-    #orderReminder.show::before{content:"";position:absolute;inset:-3px;border:1.5px solid #e34d59;border-radius:10px;pointer-events:none}
-    #orderReminder.show::after{content:"新增：未处理订单提醒移至右下角，可单独关闭";position:absolute;bottom:calc(100% + 7px);right:0;padding:2px 6px;max-width:100%;font-size:11px;line-height:16px;color:#c03642;background:#fff6f6;border:1px solid #f1b2b8;border-radius:3px;pointer-events:none}
-  </style>
-  <!-- LOCAL_REVIEW_ORDER_REMINDER_END -->
 </body>
 </html>
