@@ -101,19 +101,14 @@
     .form-item textarea:focus { outline: none; border-color: var(--primary); }
     .form-item .ctrl.focus-ring { border-color: var(--primary); box-shadow: 0 0 0 1px rgba(64,158,255,.2); }
     [hidden] { display: none !important; }
-    .change-mark { outline: 1px solid #f56c6c; outline-offset: 2px; border-radius: 4px; }
+    .change-mark, .ctrl.change-mark:focus { outline: 1px solid #f56c6c; outline-offset: 2px; border-radius: 4px; }
     .merchant-picker { position: relative; }
-    .merchant-input { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 32px;
-      padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; cursor: text; }
-    .merchant-input:focus-within { border-color: var(--primary); }
-    #merchant-chips { display: contents; }
-    #m-merchant { flex: 1 1 148px; min-width: 0; height: 24px; border: none; outline: none; padding: 0 2px; }
     #merchant-options { position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 4;
       max-height: 164px; overflow: auto; padding: 4px 0; background: white; border: 1px solid var(--line);
       box-shadow: 0 3px 12px #22345122; border-radius: 4px; }
-    #merchant-options label { display: flex; align-items: center; gap: 8px; padding: 0 10px; cursor: pointer; }
-    #merchant-options label:hover, #merchant-options label:focus-within { background: #f5f7fa; }
-    #merchant-options input { margin: 0; accent-color: var(--primary); }
+    #merchant-options [role="option"] { display: flex; align-items: center; gap: 8px; padding: 0 10px; cursor: pointer; line-height: 32px; }
+    #merchant-options [role="option"]:hover, #merchant-options .active { background: #f5f7fa; }
+    #merchant-options [aria-selected="true"] { color: var(--primary); font-weight: 600; }
     #merchant-options small { color: var(--muted); }
     #merchant-empty { padding: 8px; text-align: center; color: var(--muted); }
     .merchant-list { white-space: normal; max-width: 250px; min-width: 105px; }
@@ -284,11 +279,10 @@
           <div class="form-item" id="merchant-row" hidden>
             <label for="m-merchant">商户号</label>
             <div class="field merchant-picker" id="merchant-picker">
-              <div class="merchant-input change-mark">
-                <span id="merchant-chips"></span>
-                <input type="search" id="m-merchant" autocomplete="off" placeholder="搜索商户号（选填，可多选）" aria-controls="merchant-options" />
-              </div>
-              <div id="merchant-options" role="group" aria-label="蓝盛商户" hidden></div>
+              <input type="search" class="ctrl change-mark" id="m-merchant" autocomplete="off" placeholder="搜索商户号（选填，单选）"
+                role="combobox" aria-autocomplete="list" aria-controls="merchant-options" aria-expanded="false" aria-describedby="e-merchant" />
+              <div id="merchant-options" role="listbox" aria-label="蓝盛商户" hidden></div>
+              <div class="err" id="e-merchant" role="alert">请选择一家蓝盛商户或清空商户号</div>
             </div>
           </div>
           <div class="form-item">
@@ -371,8 +365,10 @@
       ["M00000901", "远航商户"], ["M00000902", "北辰商户"], ["M00000903", "星河商户"],
       ["M00000904", "晨曦商户"], ["M00000905", "启明商户"], ["M00000906", "云帆商户"]
     ];
-    const selected = new Set();
+    // 旧版会话数据可能包含多个商户号，保留原值供修改前后对照。
     const merchantIds = r => r.merchantIds ?? (r.merchantId ? [r.merchantId] : []);
+    const validMerchant = id => id === "" || merchants.some(([number]) => number === id);
+    const merchantInput = () => $("m-merchant").value.trim().toUpperCase();
     let editing = null;
     const storageKey = "bluepay.demo.wallet-address.v1";
     let rows = [
@@ -431,77 +427,71 @@
       return (bag[pool] || []).map((item) => ({ value: `${prefix}-${item.code}`, desc: item.desc }));
     }
 
-    function drawMerchants() {
-      const query = $("m-merchant").value.trim().toUpperCase();
-      $("merchant-chips").replaceChildren();
-      for (const id of selected) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "tag blue";
-        chip.textContent = id + " ×";
-        chip.setAttribute("aria-label", "移除 " + id);
-        chip.onclick = () => {
-          selected.delete(id);
-          $("m-merchant").focus();
-          drawMerchants();
-        };
-        $("merchant-chips").append(chip);
-      }
-      const options = $("merchant-options");
-      let matches = 0;
-      for (const box of options.querySelectorAll("input")) {
-        box.checked = selected.has(box.value);
-        box.parentElement.hidden = !box.value.includes(query);
-        if (!box.parentElement.hidden) matches++;
-      }
-      $("merchant-empty").hidden = matches > 0;
-    }
-
     function initMerchantPicker() {
-      const picker = $("merchant-picker"), search = $("m-merchant"), options = $("merchant-options");
+      const search = $("m-merchant"), options = $("merchant-options");
       options.innerHTML = merchants.map(([id, name]) =>
-        `<label><input type="checkbox" value="${id}">${id}<small>${name}</small></label>`
+        `<div role="option" id="option-${id}" data-id="${id}">${id}<small>${name}</small></div>`
       ).join("") + '<div id="merchant-empty" hidden>未找到匹配的商户号</div>';
-      const open = () => { options.hidden = false; };
-      const close = () => { options.hidden = true; search.value = ""; drawMerchants(); };
-      options.onmousedown = e => {
-        if (e.target.tagName !== "INPUT") e.preventDefault();
-      };
-      search.onfocus = search.onclick = open;
-      search.oninput = () => { open(); drawMerchants(); };
-      picker.querySelector(".merchant-input").onclick = e => {
-        if (!e.target.closest("button")) { search.focus(); open(); }
-      };
-      options.onchange = ({target}) => {
-        if (target.checked) selected.add(target.value);
-        else selected.delete(target.value);
-        search.value = "";
-        drawMerchants();
-      };
-      picker.onkeydown = e => {
-        if (e.key === "Escape") { e.preventDefault(); search.focus(); close(); }
-        if (e.target === search && (e.key === "ArrowDown" || e.key === "Enter")) {
-          e.preventDefault();
-          open();
-          const first = options.querySelector("label:not([hidden]) input");
-          if (e.key === "ArrowDown") first?.focus();
-          else first?.click();
+      const items = [...options.querySelectorAll('[role="option"]')];
+      let active;
+      function highlight(item) {
+        active?.classList.remove("active");
+        active = item;
+        if (!item) return search.removeAttribute("aria-activedescendant");
+        item.classList.add("active");
+        search.setAttribute("aria-activedescendant", item.id);
+        item.scrollIntoView({block: "nearest"});
+      }
+      function open(showAll = false) {
+        const query = merchantInput();
+        const exact = items.find(item => item.dataset.id === query);
+        for (const item of items) {
+          item.hidden = !showAll && !exact && !item.dataset.id.includes(query);
+          item.setAttribute("aria-selected", String(item === exact));
         }
+        const first = items.find(item => !item.hidden);
+        $("merchant-empty").hidden = !!first;
+        options.hidden = false;
+        search.setAttribute("aria-expanded", "true");
+        highlight(exact || first);
+      }
+      function close() {
+        options.hidden = true;
+        search.setAttribute("aria-expanded", "false");
+        highlight(null);
+      }
+      function choose(item) {
+        if (!item) return;
+        search.value = item.dataset.id;
+        $("e-merchant").classList.remove("show");
+        close();
+        search.select();
+      }
+      options.onmousedown = e => e.preventDefault();
+      options.onclick = e => choose(e.target.closest('[role="option"]'));
+      search.onfocus = () => { open(true); search.select(); };
+      search.onclick = () => { if (options.hidden) open(true); };
+      search.oninput = () => { $("e-merchant").classList.remove("show"); open(); };
+      search.onblur = close;
+      search.onkeydown = e => {
+        if (e.isComposing || !["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(e.key)) return;
+        e.preventDefault();
+        if (e.key === "Escape") return close();
+        if (options.hidden) return open();
+        if (e.key === "Enter") return choose(active);
+        const visible = items.filter(item => !item.hidden);
+        const index = visible.indexOf(active) + (e.key === "ArrowDown" ? 1 : -1);
+        if (visible[index]) highlight(visible[index]);
       };
-      picker.onfocusout = () => requestAnimationFrame(() => {
-        if (!picker.contains(document.activeElement) && !options.hidden) close();
-      });
-      document.addEventListener("pointerdown", e => {
-        if (!picker.contains(e.target) && !options.hidden) close();
-      });
     }
 
     function resetMerchants(ids = []) {
-      selected.clear();
-      ids.forEach(id => selected.add(id));
-      $("m-merchant").value = "";
+      const search = $("m-merchant");
+      search.value = ids.join("、");
+      search.setAttribute("aria-expanded", "false");
+      search.removeAttribute("aria-activedescendant");
       $("merchant-options").hidden = true;
-      drawMerchants();
+      $("e-merchant").classList.toggle("show", ids.length > 1);
     }
 
     function syncModalDeps() {
@@ -535,7 +525,7 @@
     }
 
     function clearErr() {
-      ["name", "currency", "protocol", "owner", "pool", "layer", "address"].forEach((k) => {
+      ["name", "currency", "protocol", "owner", "merchant", "pool", "layer", "address"].forEach((k) => {
         $("e-" + k).classList.remove("show");
       });
     }
@@ -553,6 +543,7 @@
       }
       if (!$("m-owner").value) show("e-owner");
       const owner = $("m-owner").value;
+      if (owner === "LAN_SHENG" && !validMerchant(merchantInput())) show("e-merchant");
       if (ownerNeedsPool(owner)) {
         if ($("m-pool").value === "") show("e-pool");
         if ($("m-layer").value === "") show("e-layer");
@@ -595,8 +586,8 @@
       $("m-pool").value = row?.pool ?? "";
       $("m-sign").value = row?.sign ?? "";
       $("m-address").value = row?.address ?? "";
-      resetMerchants(row ? merchantIds(row) : []);
       clearErr();
+      resetMerchants(row ? merchantIds(row) : []);
       syncModalDeps();
       $("m-layer").value = row?.layer ?? "";
       $("mask").classList.add("show");
@@ -604,11 +595,11 @@
 
     const fields = {
       name: "名称", currency: "币种", protocol: "协议类型", owner: "地址归属",
-      merchantIds: "商户号", pool: "池类型", layer: "分层标记", sign: "地址池标识", address: "收款钱包地址"
+      merchantId: "商户号", pool: "池类型", layer: "分层标记", sign: "地址池标识", address: "收款钱包地址"
     };
     function fieldText(row, key) {
       if (key === "owner") return OWNER_LABEL[row.owner];
-      if (key === "merchantIds") return [...merchantIds(row)].sort().join("、");
+      if (key === "merchantId") return merchantIds(row).join("、");
       if (key === "pool") return ["普通池", "白名单池"][row.pool] ?? "";
       return row[key] ?? "";
     }
@@ -628,7 +619,7 @@
     }
 
     function submitChange(row, next) {
-      if (row.pending || !changes(row, next).length) return false;
+      if (row.pending || next.merchantIds != null || !validMerchant(next.merchantId) || !changes(row, next).length) return false;
       row.pending = next;
       return true;
     }
@@ -639,8 +630,10 @@
       if (approved) {
         const next = row.pending;
         if (conflicts(next.address, next.currency)) return false;
-        Object.assign(row, next);
-        delete row.merchantId;
+        const ids = merchantIds(next);
+        if (ids.length > 1 || !validMerchant(ids[0] ?? "")) return false;
+        Object.assign(row, next, {merchantId: ids[0] ?? ""});
+        delete row.merchantIds;
       }
       delete row.pending;
       row.changeRejected = !approved;
@@ -765,7 +758,7 @@
           layer: ownerNeedsPool(owner) ? $("m-layer").value : "",
           pool: ownerNeedsPool(owner) ? pool : null,
           name: $("m-name").value.trim(),
-          merchantIds: owner === "LAN_SHENG" ? [...selected] : [],
+          merchantId: owner === "LAN_SHENG" ? merchantInput() : "",
           currency: $("m-currency").value,
           address: $("m-address").value.trim(),
           protocol: $("m-protocol").value,

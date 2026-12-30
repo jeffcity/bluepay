@@ -11,17 +11,34 @@ function setup() {
     ({ merchantIds, changes, submitChange, resolveChange, rows })
   `, {});
   const row = api.rows.find(r => r.owner === "LAN_SHENG" && r.currency === "TRX");
-  row.merchantIds = ["M00000901", "M00000902"];
-  const next = { ...row, merchantIds: ["M00000902", "M00000903"], address: "Test-C" };
+  row.merchantId = "M00000901";
+  const next = { ...row, merchantId: "M00000903", address: "Test-C" };
   return { ...api, row, next };
 }
 
-test("蓝盛商户号可留空，选择顺序不影响是否需要提交修改", () => {
-  const { row, changes, merchantIds } = setup();
-  assert.equal(merchantIds({merchantId: ""}).length, 0);
-  assert.equal(merchantIds({merchantId: "M00000901"})[0], "M00000901");
-  assert.equal(changes(row, {...row, merchantIds: [...row.merchantIds].reverse()}).length, 0);
-  assert.equal(changes(row, {...row, merchantIds: []}).join(), "merchantIds");
+test("商户号允许留空或单选，不能提交多选、模糊搜索词或不存在的商户", () => {
+  const { row, next, changes, submitChange, resolveChange } = setup();
+  assert.equal(changes(row, {...row}).length, 0);
+  for (const merchantId of ["901", "M99999999", "M00000901、M00000902", ["M00000901", "M00000902"]]) {
+    assert.equal(submitChange(row, {...next, merchantId}), false);
+  }
+  assert.equal(submitChange(row, {...next, merchantIds: ["M00000901", "M00000902"]}), false);
+  assert.ok(submitChange(row, {...row, merchantId: ""}));
+  assert.ok(resolveChange(row, true));
+  assert.equal(row.merchantId, "");
+});
+
+test("历史多商户归属在改绑生效前完整保留，旧多选申请不能生效", () => {
+  const { row, next, merchantIds, submitChange, resolveChange } = setup();
+  row.merchantIds = ["M00000901", "M00000902"];
+  row.pending = {...next, merchantIds: row.merchantIds};
+  assert.equal(resolveChange(row, true), false);
+  assert.ok(resolveChange(row, false));
+  assert.ok(submitChange(row, next));
+  assert.equal(merchantIds(row).join(), "M00000901,M00000902");
+  assert.ok(resolveChange(row, true));
+  assert.equal(row.merchantId, "M00000903");
+  assert.equal(row.merchantIds, undefined);
 });
 
 test("待审核及驳回期间保留原地址和商户号，不能覆盖待审申请", () => {
@@ -31,11 +48,11 @@ test("待审核及驳回期间保留原地址和商户号，不能覆盖待审�
   assert.equal(submitChange(row, {...next, address: "Test-D"}), false);
   assert.equal(row.pending.address, next.address);
   assert.equal(row.address, before);
-  assert.equal(merchantIds(row).join(), "M00000901,M00000902");
+  assert.equal(merchantIds(row).join(), "M00000901");
   resolveChange(row, false);
   assert.equal(row.pending, undefined);
   assert.equal(row.address, before);
-  assert.equal(merchantIds(row).join(), "M00000901,M00000902");
+  assert.equal(merchantIds(row).join(), "M00000901");
 });
 
 test("审核通过后整笔生效，同一次申请只能处理一次", () => {
@@ -43,7 +60,7 @@ test("审核通过后整笔生效，同一次申请只能处理一次", () => {
   submitChange(row, next);
   assert.ok(resolveChange(row, true));
   assert.equal(row.address, "Test-C");
-  assert.equal(merchantIds(row).join(), "M00000902,M00000903");
+  assert.equal(merchantIds(row).join(), "M00000903");
   assert.equal(row.pending, undefined);
   assert.equal(resolveChange(row, false), false);
   assert.equal(row.changeRejected, false);
