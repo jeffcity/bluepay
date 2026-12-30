@@ -21,12 +21,9 @@
 .wallet-sheet .demo-tools{margin-top:18px}
 #app:has(.account-panel){min-height:100dvh!important}
 
-#shieldLogin,.shield-step{outline:2px solid #e53645;outline-offset:-2px;border-radius:12px}
 #shieldLogin b{font-weight:inherit}
 #shieldLogin small{display:block;margin-top:3px;font-size:13px;color:#50666e}
-#shieldLogin::after,.shield-step::before{content:"替换谷歌验证";margin-left:auto;font:12px/21px sans-serif;color:#b42436;background:#fff5f5;border:1px solid #f3a9af;border-radius:4px;padding:1px 5px}
 .shield-step{padding:14px;line-height:1.6}
-.shield-step::before{content:"安全盾登录验证";display:inline-block;margin-bottom:10px}
 .shield-setup{margin:0 0 12px;text-align:center}
 .shield-setup svg{width:min(205px,100%);display:block;margin:10px auto;background:white}
 #shieldOtp{display:block;margin-top:8px;padding:10px;width:100%;border:1px solid var(--line);border-radius:10px;font-size:16px}
