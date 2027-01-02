@@ -241,7 +241,7 @@ test("代收商户管理同时关联 TRX 与 VND 需求", async () => {
   const collect = adminItems.find((item) => item.id === "admin-collect");
   const vndRequirement = catalog.pages.find((page) => page.id === "BP-REQ-004");
 
-  assert.deepEqual(collect.req, ["BP-REQ-005", "BP-REQ-004"]);
+  assert.deepEqual(collect.req, ["BP-REQ-022", "BP-REQ-005", "BP-REQ-004"]);
   assert.match(vndRequirement.summary, /原始 VND 金额.*不重复计入 USDT 今日成交/);
 });
 

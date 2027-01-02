@@ -80,7 +80,10 @@ const template = await readFile(
   path.join(src, "shell/index.template.html"),
   "utf8"
 );
+// Reuse the recharge ledger for the merchant administration and transfer views.
+const smsModel = documents["M3短信充值-demo"].match(/<script id="sms-model">([\s\S]*?)<\/script>/)[1];
 const output = template
+  .replace("__SMS_MODEL__", () => smsModel)
   .replace("__BEAUTY_ADMIN_DATA__", () => safeJson(beautyAdmin))
   .replace("__SHIELD__", () => safeJson(shield))
   .replace("__H5__", () => safeJson(h5))
