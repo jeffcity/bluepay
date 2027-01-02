@@ -251,6 +251,8 @@ tbody tr:hover { background: #fafcff; }
 .sys-badge::before { content: '⇄ '; font-size: 12px; }
 .sys-badge.admin { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
 .sys-badge.merchant { background: #f6ffed; color: var(--success); border: 1px solid #b7eb8f; }
+.balance-actions:has(button:nth-child(3)){display:flex;gap:6px;flex-wrap:wrap}
+.balance-actions:has(button:nth-child(3)) button{padding-inline:9px;white-space:nowrap;min-width:0;width:auto}
 </style>
 </head>
 <body>
@@ -531,6 +533,12 @@ const TRANSFER_CONFIG = {
     }
   ]
 };
+// 短信充值使用代收剩余预付，不占用代收普通余额或提现余额。
+try{
+  const funds=parent.smsMerchantFunds?.();
+  const wallet=TRANSFER_CONFIG.sourceWallets.find(w=>w.id==='payout-prepaid-usdt');
+  if(funds?.owner==='M00000306'&&wallet)wallet.balance=Number(funds.USDT.payout.available);
+}catch{}
 const merchantTransferRecords = [
   {idx:4,no:'TRF-DEMO-0001',type:'划转',merchant:'<span class="tag" style="background:#f9f0ff;color:#722ed1;border:1px solid #d3adf7">主账户</span> PMtest',amt:'800.000000',fee:'0.000000',real:'800.000000',cur:'USDT',paymentTarget:{merchantNo:'M00000306',merchantName:'PMtest',wallet:'代收 USDT余额'},receiptTarget:{merchantNo:'M00000902',merchantName:'示例商户 B',wallet:'代收 USDT余额'},proto:'内部划转',status:'确认中',statusCls:'tag-orange',remark:'等待后台审核与 TG 确认'}
 ];
@@ -1228,6 +1236,7 @@ function renderWithdrawPage(p) {
       <div class="balance-actions">
         <button class="btn-withdraw" type="button" onclick="openWithdrawRequestModal('${balanceDisplayCurrency}')">发起提现</button>
         <button class="btn-transfer" type="button" onclick="openTransferRequestModal()">资金划转</button>
+        <button class="btn-transfer" type="button" onclick="parent.location.hash='merchant-sms-recharge'">M3 短信充值</button>
       </div>
     </section>
   </div>`;

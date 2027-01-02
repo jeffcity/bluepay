@@ -1,0 +1,539 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>M3 短信充值</title>
+<style>
+:root{font:14px/1.5 "Helvetica Neue","PingFang SC",Arial,sans-serif;color:#334155;--blue:#1677ef;--line:#e5eaf1;--muted:#748094;background:#f4f6fa;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body{padding:18px;margin:0}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d9e0ea;border-radius:4px;padding:0 12px;background:white;height:34px;max-width:100%;min-width:0}button,select{cursor:pointer}button{white-space:nowrap}button:hover{color:var(--blue);border-color:#80baff}button:disabled{opacity:.55;cursor:not-allowed}input:focus,select:focus,textarea:focus{outline:1px solid var(--blue);border-color:var(--blue)}textarea{height:75px;padding:8px}a,.link{color:var(--blue);text-decoration:none;background:none;border:none;padding:0;cursor:pointer}a:hover,.link:hover{text-decoration:underline}.primary{color:white;background:var(--blue);border-color:var(--blue)}.primary:hover{color:white;background:#3b92f8}.bad{color:#d94440}.good{color:#179265}
+.panel{border:1px solid var(--line);border-radius:6px;background:white;margin:0 0 16px;min-width:0}
+.bar,.row,.actions,.statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}h1,h2{display:flex;align-items:center;font-size:16px;color:#212d40;font-weight:600;gap:9px}h1:before,h2:before{content:"";width:3px;height:16px;background:var(--blue);border-radius:2px}h3{font-size:15px}
+small,.muted{font-size:13px;color:var(--muted)}.tag{display:inline-block;font-size:12px;white-space:nowrap;line-height:22px;border-radius:4px;color:#1677ef;background:#eaf4ff;padding:0 8px}.tag.ok{color:#138562;background:#e7f8f0}.tag.wait{color:#c27408;background:#fff5df}.tag.stop{color:#c43c34;background:#ffefed}
+.pad{padding:20px}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 0}.balance{padding:0 24px;border-right:1px solid var(--line)}.balance:last-child{border-right:0}.amount{font:600 24px/1.5 "Helvetica Neue",Arial,sans-serif;color:#1b2f4b;letter-spacing:.1px;font-variant-numeric:tabular-nums}.amount span{font-size:13px;font-weight:400;margin-left:6px}
+.charge{padding:17px 20px 20px;border-top:1px solid var(--line);display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr auto;gap:16px;align-items:end}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px;margin-bottom:14px}.charge label{margin:0}.charge input,.charge select,.charge button{height:38px}
+label>.row input{flex:1}label input, label select{width:100%}.estimate{font-size:21px;color:var(--blue);font-weight:600;line-height:38px;white-space:nowrap}
+.segment{display:flex}.segment button{border-radius:0;margin-left:-1px}.segment button:first-child{border-radius:4px 0 0 4px}.segment button:last-child{border-radius:0 4px 4px 0}.segment .selected{position:relative;background:#edf5ff;color:var(--blue);border-color:var(--blue)}
+.toolbar{padding:14px 20px}.toolbar input{width:250px}.toolbar select{width:144px}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:13px 15px;border-bottom:1px solid var(--line);background:white}th{background:#f6f8fb;font-weight:600;color:#526079}td:last-child,th:last-child{position:sticky;right:0;box-shadow:-4px 0 8px #162b4e06}
+tr:hover td{background:#f7fbff}td small{display:block;font-size:12px;margin-top:4px}.empty{padding:38px;color:var(--muted);text-align:center}.count{text-align:right;padding:12px 20px;color:#68778e;font-size:13px}
+#results table:has(.order-no) :is(th,td){padding:12px 9px}
+.order-no,.order-wallet{white-space:normal;overflow-wrap:anywhere}
+.order-no{min-width:110px;max-width:150px}
+.order-wallet{min-width:72px;max-width:105px}
+.order-time{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:20px}
+.order-time div{display:flex;align-items:baseline;gap:8px}
+.order-time span{color:#65758d}
+.order-time .missing{color:#8996a9}
+#results table:has(.order-no) .actions{gap:8px;flex-wrap:nowrap}
+@media(max-width:1290px){
+ #results table:has(.order-no){font-size:12px}
+ .order-no{min-width:100px;max-width:106px}
+ .order-wallet{min-width:84px;max-width:96px}
+ #results table:has(.order-no) :is(th,td){padding:8px 5px}
+ #results table:has(.order-no) .actions{flex-direction:column;align-items:start;gap:0}
+ #results table:has(.order-no) .link{height:22px}
+ .order-no{min-width:98px}
+
+}
+dialog{border:0;padding:0;border-radius:7px;box-shadow:0 10px 45px #0b193233;width:540px;max-width:96vw;max-height:92vh;color:inherit}dialog::backdrop{background:#111c3266}dialog header,dialog footer{background:white;position:sticky;top:0;z-index:2}dialog footer{bottom:0;top:auto;padding:14px 20px;border-top:1px solid var(--line);justify-content:flex-end}.close{border:none;font-size:21px;height:24px;color:var(--muted);padding:0}
+dl{display:grid;grid-template-columns:140px 1fr;margin:0 0 16px}dt,dd{margin:0;padding:9px 12px;border:1px solid var(--line);margin-right:-1px;margin-bottom:-1px;overflow-wrap:anywhere}dt{background:#f7f9fc;color:#667085}.notice{padding:10px 14px;border-radius:4px;background:#f0f6ff;font-size:13px;color:#35567f;margin-bottom:16px}.notice:last-child{margin:0}.steps{padding:0;list-style:none;margin:10px 0 0}.steps li{display:flex;gap:14px;padding:7px 0;align-items:baseline}.steps li:before{content:"";width:7px;height:7px;border-radius:50%;background:#408cec;flex:none}
+#toast{position:fixed;top:25px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#edfbf2;border:1px solid #c5e8d0;color:#147449;border-radius:6px;box-shadow:0 5px 20px #0001;z-index:10}.error{color:#da3b38;padding:0 20px 14px}.error:empty{display:none}#toast.bad{background:#fff0ee;color:#cf342a;border-color:#ffd2d2}
+@media(max-width:1160px){.charge{grid-template-columns:1fr 1fr}.charge button{grid-column:2;grid-row:3}.balance{padding:0 12px}.amount{font-size:clamp(16px,2vw,20px)}}
+@media(max-width:650px){.cols,.charge{display:block}.balance,.charge label{margin-bottom:12px}.amount{font-size:19px}body{padding:10px}}
+</style></head><body><main id="app"></main><dialog></dialog>
+<script id="sms-model">
+
+// Keep the stored source indices stable. Index 2 resolves to the fee wallet for the selected currency.
+const currencies={
+ CNY:{digits:2,opening:[3600000,1250000,100000]},
+ USDT:{digits:6,opening:[5000000000,1600000000,300000000]},
+};
+const sources=c=>['代收剩余预付','代付剩余预付',c==='USDT'?'USDT 代付手续费可用余额':'预付服务费余额'];
+const sourceName=o=>sources(o.currency)[o.src];
+const quoteKey=c=>'bluepay.crypto.'+c.toLowerCase()+'.v1';
+const smsKey=host=>'blue.sms.recharge.'+(host.localSmsBridge?host.smsSession:'offline')+'.v1';
+const clients={M00000306:'PMtest',M00000901:'远航商户',M00000902:'北辰商户',M00000903:'星河商户',M00000904:'晨曦商户',M00000905:'启明商户',M00000906:'云帆商户'};
+const current='M00000306';
+const defaultConfirmation={bot:'商户下分确认机器人 A',group:'-10088000001',reviewers:['@review_a','@review_b'],required:2};
+const configKey=owner=>'bluepay.withdraw.confirm.'+owner;
+function confirmationConfig(storage,owner){
+ const raw=storage.getItem(configKey(owner));
+ if(raw)return JSON.parse(raw);
+ return owner===current?defaultConfirmation:{bot:'',group:'',reviewers:[],required:0}
+}
+function parseConfirmation(bot,group,names,required){
+ const reviewers=[...new Set(names.split(/[,，\s]+/).filter(Boolean).map(n=>'@'+n.replace(/^@/,'').toLowerCase()))];
+ requireValue(bot&&/^-?\d+$/.test(group),'请选择审核机器人并填写数字审核群 ID');
+ requireValue(reviewers.every(n=>/^@[a-z0-9_]+$/.test(n)),'请检查 TG 用户名');
+ requireValue(Number.isInteger(required)&&required>=1&&required<=reviewers.length,'确认人数须为正整数，且不能超过有效确认人数');
+ return {bot,group,reviewers,required}
+}
+const statuses=['待审核','充值中','待核实','已到账','已驳回','已补偿'];
+// Preserve display precision for orders from earlier demo versions.
+const precision=c=>currencies[c]?.digits??(c==='VND'?0:6);
+function checkCurrency(c){
+ requireValue(Object.hasOwn(currencies,c),'短信充值仅支持 CNY 和 USDT')
+}
+const format=(value,c='CNY')=>(value/10**precision(c)).toFixed(precision(c));
+const stamp=()=>new Date().toLocaleString('sv-SE');
+function requireValue(ok,message){if(!ok)throw Error(message)}
+function units(raw,p){
+ const v=String(raw).trim(),parts=v.split('.');
+ requireValue(/^\d+(\.\d+)?$/.test(v)&&(!parts[1]||parts[1].length<=p),'请输入正数，最多 '+p+' 位小数');
+ const n=Number(parts[0]+(parts[1]||'').padEnd(p,'0'));
+ requireValue(Number.isSafeInteger(n)&&n>0,'数值必须大于 0 且在可用范围内');
+ return n
+}
+function initial(){
+ return {rate:'7.2953',orders:[],bindings:[{owner:current,merchantNo:'10035',name:'包网-demo',by:'平台绑定',time:stamp()}],
+ accounts:Object.fromEntries(Object.entries(currencies).map(([c,v])=>[c,[...v.opening]])),
+ events:[]}
+}
+function loadBalances(storage,key){
+ const saved=storage.getItem(key);
+ const data=saved?JSON.parse(saved):initial();
+ for(const [c,v] of Object.entries(currencies))data.accounts[c]??=[...v.opening];
+ if(!data.examplesVersion){
+  addExamples(data);
+  storage.setItem(key,JSON.stringify(data))
+ }
+ return data
+}
+function loadRates(data,storage){
+ const read=(c,fallback)=>{
+  const raw=storage.getItem(quoteKey(c));
+  if(!raw)return fallback;
+  try{
+   const row=JSON.parse(raw),value=String(row.effective).replaceAll(',','');
+   return row.quoteStatus==='已获取'&&/^\d+\.\d{2,4}$/.test(value)&&Number(value)>0?value:'不可用'
+  }catch{return '不可用'}
+ };
+ data.rate=read('CNY','7.2953');
+}
+function conversion(state,c){
+ checkCurrency(c);
+ if(c==='CNY')return {rate:'1.0000',numerator:1n,denominator:1n};
+ requireValue(Number(state.rate)>0,'蓝盛汇率不可用，请稍后再试');
+ return {rate:state.rate,numerator:BigInt(units(state.rate,4)),denominator:10000n}
+}
+function rateText(state,c){
+ try{return '1 '+c+' = '+conversion(state,c).rate+' CNY'}catch{return c+' 汇率不可用'}
+}
+function merchantFunds(state){
+ const funds={owner:current,name:clients[current]};
+ for(const c of Object.keys(currencies)){
+  const account=i=>{
+   const b=balances(state,c,i);
+   return Object.fromEntries(Object.entries(b).map(([k,v])=>[k,format(v,c)]))
+  };
+  funds[c]={collect:account(0),payout:account(1),fee:account(2)}
+ }
+ return funds
+}
+function balances(state,currency,idx){
+ const frozen=state.orders.filter(o=>o.owner===current&&o.currency===currency&&o.src===idx&&o.status==='待审核').reduce((sum,o)=>sum+o.amount,0);
+ const book=state.accounts[currency][idx];
+ return {book,frozen,available:book-frozen}
+}
+function quote(state,currency,src,raw,merchantNo){
+ const target=state.bindings.find(x=>x.owner===current&&x.merchantNo===merchantNo);
+ requireValue(target,'请先绑定并选择 M3 短信商户');
+ checkCurrency(currency);
+ requireValue([0,1,2].includes(src),'请选择一个扣款账户');
+ const amount=units(raw,precision(currency));
+ const {rate,numerator,denominator}=conversion(state,currency);
+ // Round once, to CNY fen.
+ const scale=denominator*10n**BigInt(precision(currency));
+ const fen=BigInt(amount)*numerator*100n;
+ requireValue(fen>=scale,'折算后入账金额须至少为 0.01 元');
+ const cents=Number((fen+scale/2n)/scale);
+ const lockedRate=numerator+'/'+denominator;
+ requireValue(Number.isSafeInteger(cents)&&cents>0,'折算后入账金额须至少为 0.01 元');
+ requireValue(amount<=balances(state,currency,src).available,'所选账户可用余额不足');
+ return {owner:current,merchantNo,name:target.name,src,currency,rate,lockedRate,amount,cents}
+}
+// Approval and debit share a transaction. M3 receipts and refunds do not change these times.
+function orderTimes(o){
+ const decision=o.status==='待审核'?null:o.steps?.[1]?.time;
+ return {
+  '申请时间':o.time,
+  '审核时间':o.reviewedAt??decision,
+  '扣款时间':o.debitedAt??(o.status==='已驳回'?null:decision)
+ }
+}
+function recordEvent(state,order,status,action){
+ order.status=status;
+ const time=status==='待审核'?order.time:stamp();
+ if(status==='已驳回'||status==='充值中')order.reviewedAt=time;
+ if(status==='充值中')order.debitedAt=time;
+ const {available,frozen,book}=balances(state,order.currency,order.src);
+ state.events.unshift({orderNo:order.orderNo,action,time,available,frozen,book});
+ order.steps.push({time,action});
+}
+// Snapshot the merchant's confirmation rules when the order is submitted.
+function newConfirmation(config){
+ return {...config,reviewers:[...config.reviewers],votes:[]}
+}
+function tgVote(state,o,user,note){
+ requireValue(o?.status==='待审核','该笔订单已处理，请刷新');
+ checkCurrency(o.currency);
+ const c=o.confirmation;
+ requireValue(c?.bot&&c.group&&Number.isInteger(c.required)&&c.required>0&&c.required<=c.reviewers.length,'请先配置审核机器人、审核群和确认人数');
+ requireValue(c.reviewers.includes(user),'当前人员不在确认名单');
+ requireValue(!c.votes.some(v=>v.user===user),'该人员已确认');
+ c.votes.push({user,time:stamp()});
+ if(c.votes.length<c.required)return null;
+ return review(state,o,true,note,'TG 确认')
+}
+function submit(state,q,id,config=defaultConfirmation){
+ requireValue(!state.orders.some(o=>o.orderNo===id),'订单已提交');
+ checkCurrency(q.currency);
+ const latest=quote(state,q.currency,q.src,format(q.amount,q.currency),q.merchantNo);
+ requireValue(q.cents===latest.cents&&q.lockedRate===latest.lockedRate,'报价已更新，请重新确认');
+ const order={...latest,orderNo:id,time:stamp(),steps:[],confirmation:newConfirmation(config)};
+ state.orders.unshift(order);recordEvent(state,order,'待审核','提交申请，冻结 '+format(order.amount,order.currency)+' '+order.currency);
+ return order
+}
+function review(state,o,approve,note,method='手动确认'){
+ requireValue(o?.status==='待审核','订单已处理，请刷新');
+ if(approve)checkCurrency(o.currency);
+ if(approve&&method==='TG 确认'){
+  const c=o.confirmation;
+  requireValue(c&&c.votes.length>=c.required,'TG 确认人数不足');
+ }
+ if(!approve){
+ requireValue(note.trim(),'请输入驳回原因');
+ o.method='后台驳回';o.reason=note.trim();recordEvent(state,o,'已驳回','审核驳回，原账户解冻');return
+ }
+ requireValue(state.accounts[o.currency][o.src]>=o.amount,'冻结余额异常');
+ o.method=method;o.reviewNote=note.trim();
+ state.accounts[o.currency][o.src]-=o.amount;
+ recordEvent(state,o,'充值中',method+'通过，核销冻结并扣款');
+ // M3 only accepts the locked CNY amount. Never forward the source amount or currency.
+ return {orderNo:o.orderNo,merchantNo:o.merchantNo,amount:format(o.cents,'CNY')}
+}
+function settle(state,o,result){
+ requireValue(['充值中','待核实'].includes(o?.status),'该笔订单已处理');
+ if(result.code==='OK'&&result.orderNo===o.orderNo&&result.merchantNo===o.merchantNo&&result.amount===format(o.cents)&&result.serial){
+  o.serial=result.serial;recordEvent(state,o,'已到账','M3 账户入账 ¥'+result.amount);return
+ }
+ if(['DECLINED','NO_MERCHANT','INVALID'].includes(result.code)){
+  state.accounts[o.currency][o.src]+=o.amount;
+  o.reason=result.message;
+  recordEvent(state,o,'已补偿','M3 明确失败，已原路退回 '+format(o.amount,o.currency)+' '+o.currency);return
+ }
+ if(o.status!=='待核实')recordEvent(state,o,'待核实','暂未确认入账结果，等待查单')
+}
+
+
+// Replay the same transitions as a live demo. The opening balances already include settled history.
+function addExamples(data,now=Date.now()){
+ if(data.examplesVersion)return;
+ const history=initial();
+ const prior=data.orders.length>0;
+ const earliest=Math.min(now,...data.orders.map(o=>Date.parse(o.time.replace(' ','T'))).filter(Number.isFinite));
+ const start=earliest-3*86400000;
+ const at=ms=>new Date(ms).toLocaleString('sv-SE');
+ history.bindings[0].time=at(start-86400000);
+ history.bindings.push({owner:current,merchantNo:'10034',name:'金管家钱包',by:'商户自绑',time:at(start-72000000)});
+ for(const b of history.bindings){
+  const bound=data.bindings.find(x=>x.owner===b.owner&&x.merchantNo===b.merchantNo);
+  if(!bound)data.bindings.push(b);
+  else if(!prior&&bound.merchantNo==='10035')bound.time=b.time
+ }
+ const cases=[
+  // Minutes from the first application, source, original currency, amount, target, outcome
+  [0,2,'CNY','60.00','10034','ok'],
+  [328,0,'USDT','25','10035','refund'],
+  [1510,1,'CNY','300.00','10034','ok'],
+  [1861,0,'CNY','850.00','10035','reject'],
+  [3106,1,'USDT','80','10034','pending'],
+  [3914,2,'USDT','12.5','10035','reject'],
+  [4230,1,'USDT','50','10034','ok'],
+  [4305,0,'CNY','500.00','10035','pending']
+ ];
+ // Only a fresh account gets pending examples, so no existing spendable balance changes.
+ const examples=cases.filter(c=>!prior||c[5]!=='pending');
+ const receipts=[];
+ for(const [,src,currency,raw] of examples.filter(c=>c[5]==='ok')){
+  history.accounts[currency][src]+=units(raw,precision(currency))
+ }
+ for(const [i,[minutes,src,currency,raw,no,outcome]] of examples.entries()){
+  const ts=start+minutes*60000;
+  const id='LSMSDEMO000'+(i+1);
+  const o=submit(history,quote(history,currency,src,raw,no),id);
+  const request=outcome==='pending'?null:review(history,o,outcome!=='reject',outcome==='reject'?(i===3?'充值金额有误，请核对后重新申请':'收款商户选择有误，已退回申请'):'已核对商户号及充值金额');
+  if(outcome==='ok'){
+   const serial='M3RCDEMO00'+(i+1);
+   settle(history,o,{...request,serial,code:'OK'});
+   receipts.push({...request,serial,time:new Date(ts+245000).toISOString()})
+  }
+  if(outcome==='refund')settle(history,o,{code:'DECLINED',message:'M3 返回充值失败，已退回原代收账户。'});
+  o.time=at(ts);
+  if(o.reviewedAt)o.reviewedAt=at(ts+240000);
+  if(o.debitedAt)o.debitedAt=at(ts+240000);
+  o.steps.forEach((step,j)=>{
+   step.time=at(ts+[0,240000,245000][j]);
+   history.events[o.steps.length-1-j].time=step.time
+  });
+ }
+ // M3 merchant 10034 starts at 1,000.00 CNY before interactive orders.
+ let after=100000;
+ for(const r of [...receipts].reverse()){
+  r.after=after;after-=units(r.amount,2);r.before=after;
+ }
+ data.orders.push(...history.orders);
+ data.events.push(...history.events);
+ data.examplesVersion=1;
+ data.exampleReceipts=receipts;
+}
+
+
+</script><script>
+
+const admin=window.__BP_SURFACE__==='ADMIN',linked=parent.localSmsBridge===true;
+const storeKey=smsKey(parent);
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+const button=(t,a,cls='')=>`<button type="button" data-a="${esc(a)}" class="${cls}">${esc(t)}</button>`;
+const options=(arr,sel)=>arr.map(([v,n])=>`<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(n)}</option>`).join('');
+const table=(heads,rows,empty='暂无记录')=>`<div class="table"><table><thead><tr>${heads.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${heads.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+const dl=items=>`<dl>${items.map(([n,v])=>`<dt>${n}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+const tag=s=>`<span class="tag ${s==='已到账'?'ok':['已驳回','已补偿'].includes(s)?'stop':'wait'}">${s}</span>`;
+const amount=(v,c)=>format(v,c).replace(/^[0-9]+/,n=>n.replace(/\B(?=(\d{3})+$)/g,','));
+const label=id=>clients[id]+' · '+id;
+let currency='CNY',src=0,target='',filter='',status='',tab='orders',selected=parent.smsBindingOwner||current;
+delete parent.smsBindingOwner;
+let state,preview,verified,activeOrder,busy=false;
+const modal=$('dialog');
+function read(){
+ const data=loadBalances(localStorage,storeKey);
+ if(linked){
+  const key='blue.sms.examples.v1',rows=JSON.stringify(data.exampleReceipts);
+  if(localStorage.getItem(key)!==rows)localStorage.setItem(key,rows)
+ }
+ for(const o of data.orders){
+  if(!o.confirmation&&o.status==='待审核')o.confirmation=newConfirmation(confirmationConfig(localStorage,o.owner));
+ }
+ loadRates(data,localStorage);
+ return data
+}
+function transaction(fn){
+ const run=()=>{const next=read();const value=fn(next);localStorage.setItem(storeKey,JSON.stringify(next));state=next;return value};
+ return navigator.locks?navigator.locks.request(storeKey,run):Promise.resolve(run())
+}
+async function api(path,body){
+ if(linked){
+ const response=await fetch('/api/demo/sms/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6000)});
+ if(!response.ok)throw Error('未收到 M3 确认');
+ return response.json()
+ }
+ const names=['包网-demo','金管家钱包','云帆测试','星河科技','晨光','海岸示例','清风','北辰'];
+ if(path==='verify'){
+ const i=10035-Number(body.merchantNo);
+ return i>=0&&i<25&&String(10035-i)===body.merchantNo?{code:'OK',merchantNo:body.merchantNo,name:names[i]||'演示商户'+(i+1)}:{code:'NO_MERCHANT',message:'M3 短信商户号不存在'}
+ }
+ const key=storeKey+'.receipt.'+body.orderNo;
+ let result=JSON.parse(localStorage.getItem(key)||'null');
+ if(path==='credit'&&!result){
+ result={...body,code:'OK',serial:'M3RC'+Date.now()};localStorage.setItem(key,JSON.stringify(result))
+ }
+ return result||{code:'UNKNOWN'}
+}
+function notice(text,bad=false){
+ if(bad&&modal.open){$('.error').textContent=text;return}
+ $('#toast')?.remove();const t=document.createElement('div');t.id='toast';t.className=bad?'bad':'';t.textContent=text;t.role='status';document.body.append(t);setTimeout(()=>t.remove(),3000)
+}
+function openDialog(title,body,buttons='',width=530){
+ modal.style.width=width+'px';
+ modal.innerHTML=`<header class="bar"><h3>${title}</h3>${button('×','close','close')}</header><div class="pad">${body}</div><div class="error" role="alert"></div><footer class="actions">${button(buttons?'取消':'关闭','close')+buttons}</footer>`;
+ if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+function moneyPanel(){
+ const bound=state.bindings.filter(x=>x.owner===current);
+ if(!bound.some(b=>b.merchantNo===target))target=bound[0]?.merchantNo||'';
+ return `<section class="panel"><div class="bar"><div class="row"><h1>M3 短信充值</h1><span class="muted">${label(current)}</span></div><div class="row">${button('已绑定商户（'+bound.length+'）','bindings')}${button('＋ 绑定短信商户','bind','primary')}</div></div>
+ <div class="bar" style="padding-bottom:0;border:none"><div class="segment">${Object.keys(currencies).map(c=>button(c,'cur:'+c,c===currency?'selected':'')).join('')}</div><small>${currency==='CNY'?'M3 仅接收 CNY，短信条数不变':esc(rateText(state,currency))+'，提交时锁汇，M3 仅接收 CNY'}</small></div>
+ <div class="cols">${sources(currency).map((name,i)=>{const b=balances(state,currency,i);return `<section class="balance"><span>${name}</span><div class="amount">${amount(b.available,currency)}<span>${currency}</span></div><small>冻结　${amount(b.frozen,currency)}</small></section>`}).join('')}</div>
+ <div class="charge"><label>M3 短信商户<select id="target">${options(bound.map(b=>[b.merchantNo,b.merchantNo+' · '+b.name]),target)}</select></label><label>扣款账户<select id="src">${options(sources(currency).map((n,i)=>[i,n]),src)}</select></label><label>充值金额（${currency}）<input id="amount" inputmode="decimal" placeholder="请输入金额" autocomplete="off"></label><div><small>预计到账（CNY）</small><div class="estimate" id="estimated">¥ 0.00</div></div>${button('申请充值','apply','primary')}</div></section>`
+}
+function render(){
+ state=read();
+ const waiting=state.orders.filter(o=>o.status==='待审核').length;
+ const adminPanel=`<section class="panel"><div class="bar"><div class="row"><h1>M3 短信充值</h1><span class="tag wait">待审核 ${waiting} 笔</span></div><div class="row">${button('商户绑定管理','bindings','primary')}</div></div><div class="bar" style="border:none"><span>当前汇率　<strong>${esc(rateText(state,'USDT'))}</strong></span><small>申请时锁汇，审核通过后仅向 M3 传入人民币金额</small></div></section>`;
+ $('#app').innerHTML=(admin?adminPanel:moneyPanel())+`<section class="panel"><div class="bar"><div class="segment">${button(admin?'充值审核':'充值记录','tab:orders',tab==='orders'?'selected':'')+button('资金流水','tab:events',tab==='events'?'selected':'')}</div><div class="row">${linked?'<a target="_top" href="/m3#/sms-platform/recharge-order">M3 商户充值 ↗</a>':''}${button('刷新','refresh')}</div></div>
+ <div class="toolbar row"><input id="filter" placeholder="蓝盛订单号 / M3 商户号或名称" value="${esc(filter)}"><select id="status">${options([['','全部状态'],...statuses.map(n=>[n,n])],status)}</select>${button('搜索','search','primary')+button('重置','reset')}</div><div id="results"></div></section>
+ <div class="bar" style="padding:0 2px;border:0"><small>本地演示 · ${linked?'已连接 M3 模拟账户':'独立预览'}　不操作真实资金</small><a href="#${admin?'merchant':'admin'}-sms-recharge" target="_top">${admin?'返回蓝盛商户端':'切换至平台审核'} →</a></div>`;
+ resultList()
+}
+function resultList(){
+ const orders=state.orders.filter(o=>(admin||o.owner===current)&&(!status||o.status===status)&&[o.orderNo,o.merchantNo,o.name,o.owner].some(v=>v.toLowerCase().includes(filter.toLowerCase())));
+ const events=state.events.filter(e=>orders.some(o=>o.orderNo===e.orderNo));
+ const showOrders=tab==='orders';
+ const cols=['蓝盛订单号','订单时间',...(admin?['蓝盛商户']:[]),'M3 短信商户','扣款账户','申请金额','汇率','到账金额（CNY）','状态',...(admin?['确认进度']:[]),'操作'];
+ const progress=o=>{
+  if(o.method)return esc(o.method);
+  if(o.status!=='待审核')return o.status==='已驳回'?'已驳回':'已确认';
+  const c=o.confirmation;
+  return c?.required?'TG '+c.votes.length+'/'+c.required:'待手动确认'
+ };
+ const timeCell=o=>`<td class="order-time">${Object.entries(orderTimes(o)).map(([label,value])=>
+  `<div><span>${label}</span>${value?`<time>${esc(value)}</time>`:'<span class="missing">—</span>'}</div>`
+ ).join('')}</td>`;
+ const rows=orders.map(o=>`<tr><td class="order-no">${esc(o.orderNo)}</td>${timeCell(o)}${admin?`<td>${clients[o.owner]}<small>${o.owner}</small></td>`:''}<td>${esc(o.name)}<small>${o.merchantNo}</small></td><td class="order-wallet">${sourceName(o)}</td><td>${amount(o.amount,o.currency)}<small>${o.currency}</small></td><td>${o.rate}</td><td><strong>¥ ${amount(o.cents)}</strong><small>${o.status==='已到账'?'已到账':o.status==='已补偿'||o.status==='已驳回'?'未入账':'预计'}</small></td><td>${tag(o.status)}</td>${admin?`<td>${progress(o)}</td>`:''}<td><div class="actions">${button('详情','detail:'+o.orderNo,'link')}${admin&&o.status==='待审核'?button('手动确认','manual:'+o.orderNo,'link')+button('TG 确认','tg:'+o.orderNo,'link'):''}${admin&&['充值中','待核实'].includes(o.status)?button('查询结果','check:'+o.orderNo,'link'):''}</div></td></tr>`);
+ const logs=events.map(e=>{const o=orders.find(o=>o.orderNo===e.orderNo),c=o.currency;return `<tr><td>${e.time}</td><td>${e.orderNo}</td><td>${sourceName(o)} · ${c}</td><td>${esc(e.action)}</td><td>${amount(e.available,c)}</td><td>${amount(e.frozen,c)}</td><td>${amount(e.book,c)}</td><td>${button('详情','detail:'+e.orderNo,'link')}</td></tr>`});
+ $('#results').innerHTML=(showOrders?table(cols,rows,'暂无充值记录'):table(['操作时间','蓝盛订单号','账户 / 币种','动作','变动后可用','变动后冻结','账面余额','操作'],logs))+'<div class="count">共 '+(showOrders?rows:logs).length+' 条</div>'
+}
+function bindings(){
+ const data=state.bindings.filter(b=>admin||b.owner===current);
+ openDialog('已绑定的 M3 短信商户',`<div class="actions" style="margin-bottom:15px">${button('＋ 绑定短信商户','bind','primary')}</div>`+table([...(admin?['蓝盛商户']:[]),'M3 短信商户号','M3 商户名称','绑定来源','绑定时间'],data.map(b=>`<tr>${admin?'<td>'+label(b.owner)+'</td>':''}<td>${esc(b.merchantNo)}</td><td>${esc(b.name)}</td><td>${b.by}</td><td>${b.time}</td></tr>`)),'',860)
+}
+function bindForm(){
+ verified=null;
+ openDialog('绑定 M3 短信商户',`${admin?`<label>蓝盛商户<select id="owner">${options(Object.keys(clients).map(k=>[k,label(k)]),selected)}</select></label>`:''}
+ <label>M3 短信商户号<div class="row"><input id="number" inputmode="numeric" maxlength="20" placeholder="请输入 M3 商户号">${button('验证商户号','verify')}</div></label><p id="match" class="muted">验证通过后，请核对商户名称再绑定。演示商户号可用 10033、10031。</p>`,button('确认绑定','confirmBind','primary'));
+ $('[data-a=confirmBind]').disabled=true
+}
+function summary(o,compact=false){
+ return dl([['蓝盛商户',label(o.owner)],['M3 短信商户',o.merchantNo+' · '+o.name],['扣款账户',sourceName(o)],['扣款金额',amount(o.amount,o.currency)+' '+o.currency],...(o.currency!=='CNY'?[['本单汇率','1 '+o.currency+' = '+o.rate+' CNY']]:[]),...(o.unitsPerUSDT?[['换算明细',amount(o.amount,o.currency)+' ÷ '+o.unitsPerUSDT+' × '+o.cnyPerUSDT]]:[]),['M3 充值金额','¥ '+format(o.cents)+' CNY'],...(o.orderNo&&!compact?Object.entries(orderTimes(o)).map(([k,v])=>[k,v||'—']):[])])
+}
+function confirmationInfo(o){
+ if(!admin)return '';
+ const c=o.confirmation;
+ const items=[['确认方式',o.method||(o.status==='待审核'?'待确认':'—')]];
+ if(c){
+  items.push(['审核机器人',c.bot||'未配置'],['审核群 ID',c.group||'未配置'],['TG 确认人数',c.votes.length+' / '+c.required],['已确认人员',c.votes.map(v=>v.user+' '+v.time).join('、')||'—'])
+ }
+ return dl(items)
+}
+const simulationOptions=`<details><summary>本地演示选项</summary><label>模拟 M3 响应<select id="mode"><option value="ok">正常入账</option><option value="fail">明确失败，原路补偿</option><option value="timeout">入账后超时，等待查单</option></select></label></details>`;
+function confirmDialog(o,viaTG){
+ activeOrder=o.orderNo;
+ const c=o.confirmation;
+ const pending=c.reviewers.filter(user=>!c.votes.some(v=>v.user===user));
+ const last=c.votes.length+1>=c.required;
+ const controls=viaTG?confirmationInfo(o)+`<label>模拟 TG 确认人<select id="reviewer">${options(pending.map(u=>[u,u]),pending[0])}</select></label>`:shieldDemo.field;
+ const intro=viaTG?'仅在本地模拟 TG 确认。'+(last?'本次确认后将扣款并向 M3 充值。':'人数未达标前保持冻结，不扣款。'):'安全盾验证通过后直接扣款并向 M3 充值。驳回将解冻原账户。';
+ const actions=viaTG?button(last?'确认并扣款':'模拟确认','vote','primary'):button('驳回','reject','bad')+button('确认通过并扣款','approve','primary');
+ openDialog(viaTG?'M3 短信充值 · TG 确认':'M3 短信充值 · 手动确认',
+  `<p class="muted" style="margin-bottom:12px">${esc(o.orderNo)}</p>`+summary(o,true)+
+  `<div class="notice">${intro}</div>${controls}<label>审核备注<textarea id="note" placeholder="${viaTG?'选填':'驳回时必填'}"></textarea></label>`+simulationOptions,actions,600)
+}
+function detail(o){
+ activeOrder=o.orderNo;
+ const trace=`<h3>处理记录</h3><ul class="steps">${o.steps.map(e=>`<li><small>${e.time}</small>${esc(e.action)}</li>`).join('')}</ul>`;
+ openDialog('充值详情',`<div class="bar" style="padding:0 0 15px;border:0">${o.orderNo}${tag(o.status)}</div>`+summary(o)+confirmationInfo(o)+(o.reviewNote?'<p>审核备注　'+esc(o.reviewNote)+'</p>':'')+(o.reason?`<div class="notice">${esc(o.reason)}</div>`:'')+(o.serial?`<div class="notice">M3 流水号　${esc(o.serial)} ${linked?`<a target="_top" href="/m3?blueOrder=${o.orderNo}#/sms-platform/recharge-order">查看入账 ↗</a>`:''}</div>`:'')+trace,'',600)
+}
+
+
+function updateEstimate(){
+ if(!$('#estimated'))return;
+ try{$('#estimated').textContent='¥ '+amount(quote(state,currency,src,$('#amount').value,target).cents)}
+ catch{$('#estimated').textContent=$('#amount').value?'—':'¥ 0.00'}
+}
+async function resolveCredit(id,payload,scenario){
+ let result;
+ try{
+ if(!payload)result=await api('query',{orderNo:id});
+ else if(scenario==='fail')result={code:'DECLINED',message:'M3 明确拒绝入账，款项已退回原账户。'};
+ else{
+ result=await api('credit',payload);
+ if(scenario==='timeout')result={code:'UNKNOWN'};
+ }
+ }catch{result={code:'UNKNOWN'}}
+ await transaction(s=>settle(s,s.orders.find(o=>o.orderNo===id),result));
+ localStorage.setItem('blue.sms.refresh',id+Date.now());
+ render();detail(state.orders.find(o=>o.orderNo===id),false)
+}
+async function action(a,id){
+ const order=()=>state.orders.find(o=>o.orderNo===id);
+ switch(a){
+ case 'cur':currency=id;render();break;
+ case 'tab':tab=id;render();break;
+ case 'search':filter=$('#filter').value.trim();status=$('#status').value;resultList();break;
+ case 'reset':status=filter='';render();break;
+ case 'refresh':render();break;
+ case 'close':modal.close();break;
+ case 'bindings':bindings();break;
+ case 'bind':bindForm();break;
+ case 'verify':{
+ const no=$('#number').value.trim();
+ requireValue(/^\d{1,20}$/.test(no),'请输入正确的 M3 短信商户号');
+ const result=await api('verify',{merchantNo:no});
+ requireValue(result.code==='OK'&&result.merchantNo===no,result.message||'验证未通过');
+ requireValue($('#number')?.value.trim()===no,'商户号已修改，请重新验证');
+ verified=result;
+ $('#match').className='good';$('#match').textContent='验证通过　'+no+' · '+result.name;
+ $('[data-a=confirmBind]').disabled=false;break
+ }
+ case 'confirmBind':{
+ const owner=admin?$('#owner').value:current;
+ requireValue(clients[owner]&&verified&&verified.merchantNo===$('#number').value.trim(),'请重新验证商户号');
+ await transaction(s=>{
+ requireValue(!s.bindings.some(b=>b.owner===owner&&b.merchantNo===verified.merchantNo),'该商户已绑定，请勿重复添加');
+ s.bindings.unshift({owner,merchantNo:verified.merchantNo,name:verified.name,by:admin?'平台绑定':'商户自绑',time:stamp()})
+ });
+ target=verified.merchantNo;modal.close();render();notice('已绑定 '+verified.name);if(admin)bindings();break
+ }
+ case 'apply':{
+ requireValue(!admin,'请由商户发起申请');
+ preview=quote(state,currency,src,$('#amount').value,target);
+ openDialog('确认申请充值',summary(preview)+`<div class="notice">提交后冻结 ${format(preview.amount,currency)} ${currency}，不额外收取手续费。审核通过后扣款，驳回后解冻。</div>`,button('确认提交','submit','primary'));break
+ }
+ case 'submit':{
+ requireValue(!admin&&preview,'请先确认充值信息');
+ const id='LSMS'+Date.now()+Math.random().toString(36).slice(2,7).toUpperCase();
+ await transaction(s=>submit(s,preview,id,confirmationConfig(localStorage,current)));preview=null;
+ tab='orders';filter=status='';modal.close();render();notice('申请已提交，款项已冻结');break
+ }
+ case 'detail':detail(order(),false);break;
+ case 'manual':case 'tg':{
+  requireValue(admin&&order()?.status==='待审核','当前订单不可确认');
+  if(a==='tg')requireValue(order().confirmation?.required,'尚未配置 TG 确认，请使用手动确认');
+  confirmDialog(order(),a==='tg');break
+ }
+ case 'vote':{
+  requireValue(admin,'仅平台人员可确认');
+  const user=$('#reviewer').value,note=$('#note').value,scenario=$('#mode').value,no=activeOrder;
+  const payload=await transaction(s=>tgVote(s,s.orders.find(o=>o.orderNo===no),user,note));
+  modal.close();render();
+  if(payload)await resolveCredit(no,payload,scenario);
+  else notice('已记录 TG 确认，等待其他确认人');
+  break
+ }
+ case 'reject':case 'approve':{
+ requireValue(admin,'仅平台人员可审核');
+ const ok=a==='approve',note=$('#note').value,scenario=$('#mode').value,no=activeOrder;
+ if(ok&&!shieldDemo.check(modal))break;
+ const request=await transaction(s=>review(s,s.orders.find(o=>o.orderNo===no),ok,note));
+ modal.close();render();
+ if(ok)await resolveCredit(no,request,scenario);else notice('已驳回，原账户已解冻');break
+ }
+ case 'check':requireValue(admin,'仅平台人员可查单');await resolveCredit(id);break;
+ }
+}
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-a]');
+ if(!button||busy)return;
+ busy=true;
+ try{if(modal.open)$('.error').textContent='';await action(...button.dataset.a.split(':'))}
+ catch(error){notice(error.message,true)}
+ finally{busy=false}
+});
+document.addEventListener('change',e=>{
+ const x=e.target;
+ if(x.id==='target')target=x.value;
+ if(x.id==='src')src=Number(x.value);
+ if(x.id==='status'){status=x.value;resultList()}
+ if(x.id==='owner')selected=x.value;
+ updateEstimate()
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='number'){verified=null;$('#match').textContent='';$('.error').textContent='';$('[data-a=confirmBind]').disabled=true}
+ if(e.target.id==='amount')updateEstimate()
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='filter')action('search')});
+addEventListener('storage',e=>{if(!busy&&!modal.open&&[storeKey,quoteKey('CNY')].includes(e.key))render()});
+render();
+if(admin&&parent.openSmsBinding){delete parent.openSmsBinding;bindForm()}
+
+</script></body></html>

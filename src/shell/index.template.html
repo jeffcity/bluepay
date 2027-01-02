@@ -157,6 +157,18 @@
     const DOCUMENTS=__DOCUMENTS__;
     const mainNav=document.getElementById("mainNav");
     globalThis.__BP_DEMO_STATE__ ||= {};
+    globalThis.smsMerchantFunds=(()=>{
+      __SMS_MODEL__
+      globalThis.withdrawApproval={
+        read:owner=>confirmationConfig(localStorage,owner),
+        save(owner,bot,group,names,required){
+          const config=parseConfirmation(bot,group,names,required);
+          localStorage.setItem(configKey(owner),JSON.stringify(config));
+          return config;
+        }
+      };
+      return ()=>merchantFunds(loadBalances(localStorage,smsKey(window)));
+    })();
     const sideHead=document.getElementById("sideHead");
     const sideNav=document.getElementById("sideNav");
     const side=document.getElementById("sidePanel");
@@ -205,6 +217,7 @@
     }
     const shieldUI=__SHIELD__;
     const shieldPaths={
+      "admin-sms-recharge":"待审核 → 手动确认",
       "admin-withdraw":"待确认 → 手动确认",
       "admin-merchant-transfer":"确认中 → 手动确认",
       "admin-payout-channel":"代付通道余额调额",

@@ -1486,6 +1486,10 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
       ["启明商户", "M00000905", "18.00", "280.00"],
       ["云帆商户", "M00000906", "0.00", "150.00"]
     ];
+    // Only the demo account in the recharge view shares this ledger.
+    let smsFunds;
+    try { smsFunds=window.parent.smsMerchantFunds?.(); } catch {}
+    if(smsFunds) merchants.push([smsFunds.name,smsFunds.owner,"5000.00",smsFunds.USDT.payout.available]);
     let tierRules = [
       { start: 0, groupId: "-10088000001", people: ["@finance_a", "@risk_a", "@ops_a"], required: 2 },
       { start: 10000, groupId: "-10088000002", people: ["@finance_a", "@risk_b", "@ops_b", "@manager_a"], required: 3 },
@@ -1795,16 +1799,22 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
     }
 
     const parentByMerchant=new Map([[4,5]]);
+    const smsRow=m=>m[1]==="M00000306" && smsFunds && m[1]===smsFunds.owner;
+    function smsAssets(account,field,coins){
+      return coins.map(c=>`<div class="asset-line ${c.toLowerCase()}"><span class="tag">${c}</span> ${smsFunds[c][account][field]}</div>`).join("");
+    }
+
     const removedMerchants=new Set();
     const merchantChecks=new Set(["编辑密码","查看密钥","重置安全盾绑定","绑定到主账户","解绑主账户","删除"]);
     function merchantPage() {
       const rows = merchants.map((m, i) => removedMerchants.has(i) ? "" : `<tr data-merchant-index="${i}">
         <td class="cell-center"><input type="checkbox" aria-label="选择${m[0]}"></td>
         <td>${m[0]}</td><td>${m[1]}</td><td><span class="tag">${i === 5 ? "主账户" : parentByMerchant.has(i) ? "子商户" : "独立商户"}</span></td>
-        <td>${m[2]}</td><td>${i % 3 === 0 ? "120.00" : "0.00"}</td><td>${i === 1 ? "固定：1.0000" : "未配置"}</td>
+        <td>${smsRow(m)?"0.00":m[2]}</td><td>${!smsRow(m) && i % 3 === 0 ? "120.00" : "0.00"}</td><td>${i === 1 ? "固定：1.0000" : "未配置"}</td>
         <td>${switchControl(true, "正常")}</td><td>${switchControl(true, "开启")}</td><td>${switchControl(true, "开启")}</td>
-        <td>${m[3]}　${mockLink("调整")}</td><td>0.00</td><td>待绑定</td>
-        <td class="op-links">${["详情","修改","资金划转配置","服务费配置","编辑密码","查看密钥","设置汇率","通道测试","区块链确认数配置","重置安全盾绑定",...(i===5?[]:[parentByMerchant.has(i)?"解绑主账户":"绑定到主账户"]),"删除"].map((label) =>
+        <td>${smsRow(m)?smsAssets("fee","available",["CNY"]):m[3]}　${mockLink("调整")}</td><td>0.00</td><td>待绑定</td>
+        <td class="op-links">${["详情","修改","资金划转配置","绑定 M3 短信商户","服务费配置","编辑密码","查看密钥","设置汇率","通道测试","区块链确认数配置","重置安全盾绑定",...(i===5?[]:[parentByMerchant.has(i)?"解绑主账户":"绑定到主账户"]),"删除"].map((label) =>
+          label==="绑定 M3 短信商户" ? `<button type="button" class="link" data-sms-owner="${m[1]}">绑定 M3 短信商户</button>` :
           merchantChecks.has(label) ? `<button type="button" class="link" data-shield-action="${label}" data-action="${label}">${label}</button>` :
           label === "修改" ? `<button type="button" class="link" data-edit-index="${i}">修改</button>` : label === "资金划转配置" ? `<button type="button" class="link" data-transfer-config-index="${i}">资金划转配置</button>` : mockLink(label)
         ).join("")}</td>
@@ -1957,7 +1967,8 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
 
     function openMerchantModal(index, focusTransfer = false) {
       const merchant = merchants[index] || merchants[0];
-      const withdrawConfirmConfig = withdrawConfirmConfigs[merchant[1]] || { bot: "" };
+      const sharedConfirm=smsRow(merchant)&&window.parent.withdrawApproval;
+      const withdrawConfirmConfig = sharedConfirm ? sharedConfirm.read(merchant[1]) : withdrawConfirmConfigs[merchant[1]] || { bot: "" };
       const transferConfig = transferReviewConfigs[merchant[1]] || { group: "", reviewers: [], notifyUsers: [], required: 2 };
       const balanceAlertConfig = balanceAlertConfigs[merchant[1]] || { enabled: false, notifyUsers: [] };
       const root = document.getElementById("merchantModalRoot");
@@ -2017,13 +2028,19 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
 
                 <section class="config-panel" id="merchantPanelWithdraw" role="tabpanel" data-modal-section-panel="withdraw-confirm" hidden>
                   <header class="config-panel-header">
-                    <div><h3>商户下分（提现）TG 确认配置</h3><p>维护商户下分（提现）使用的审核机器人、审核群和确认人员。</p></div>
+                    <div><h3>商户下分（提现）TG 确认配置</h3><p>维护商户下分（提现）使用的审核机器人、审核群和确认人员。${sharedConfirm?"M3 短信充值沿用此配置，保存后对新订单生效。":""}</p></div>
                     <span class="config-panel-status">下分（提现）</span>
                   </header>
                   <div class="config-card">
                     <div class="config-row"><div class="config-label">审核机器人</div><div class="config-main"><select class="modal-control" data-withdraw-confirm-bot><option value="">请选择审核机器人</option><option ${withdrawConfirmConfig.bot === "商户下分确认机器人 A" ? "selected" : ""}>商户下分确认机器人 A</option><option ${withdrawConfirmConfig.bot === "商户下分确认机器人 B" ? "selected" : ""}>商户下分确认机器人 B</option></select></div></div>
+                    ${sharedConfirm?`
+                    <div class="config-row"><div class="config-label">审核风控群ID</div><div class="config-main"><input class="modal-control" data-withdraw-group value="${escapeTierText(withdrawConfirmConfig.group)}"></div></div>
+                    <div class="config-row"><div class="config-label">TG username 白名单</div><div class="config-main"><input class="modal-control" data-withdraw-reviewers placeholder="多个 TG 用户名以逗号分隔" value="${escapeTierText(withdrawConfirmConfig.reviewers.join(', '))}"></div></div>
+                    <div class="config-row"><div class="config-label">需确认人数</div><div class="config-main"><input type="number" class="modal-control" min="1" step="1" data-withdraw-count value="${withdrawConfirmConfig.required}"></div></div>
+                    `:`
                     <div class="config-row"><div class="config-label">审核风控群ID</div><div class="config-main"><input class="modal-control" placeholder="-1001234567890"></div></div>
                     <div class="config-row"><div class="config-label">TG username 白名单</div><div class="config-main"><div class="config-inline"><input class="modal-control" placeholder="输入 TG username（如 @admin_a）"><button type="button" class="btn" data-action="添加审核白名单">+ 添加</button></div></div></div>
+                    `}
                   </div>
                 </section>
 
@@ -2223,7 +2240,17 @@ function openThirdPartyPayout(order, onSubmitted, notify) {
     function saveWithdrawConfirmConfig(root) {
       const merchantNo = root.querySelector("[data-transfer-config]")?.dataset.transferConfig;
       const bot = root.querySelector("[data-withdraw-confirm-bot]")?.value;
-      if (merchantNo && bot) withdrawConfirmConfigs[merchantNo] = { bot };
+      const group=root.querySelector("[data-withdraw-group]");
+      if(group){
+        try {
+          withdrawConfirmConfigs[merchantNo]=window.parent.withdrawApproval.save(merchantNo,bot,group.value.trim(),
+            root.querySelector("[data-withdraw-reviewers]").value,Number(root.querySelector("[data-withdraw-count]").value));
+        } catch(error) {
+          setMerchantConfigPanel("withdraw-confirm");
+          showToast(error.message);
+          return false;
+        }
+      } else if (merchantNo && bot) withdrawConfirmConfigs[merchantNo] = { bot };
     }
 
     function refreshRelationTags(section) {
@@ -2427,17 +2454,17 @@ function openManualWithdraw(index) {
       const rows = merchants.map((m, i) => `<tr>
         <td class="cell-center"><input type="checkbox" aria-label="选择${m[0]}"></td><td>${m[0]}</td><td>${m[1]}</td><td>${i ? "—" : "示例代理"}</td><td>0</td>
         <td>${switchControl(true, "正常")}</td><td>${switchControl(true, "开启")}</td><td>${switchControl(false, "禁用")}</td>
-        <td>${i === 4 ? "1" : "0"}　${mockLink("编辑")}</td><td>0</td><td>${m[2]}　${mockLink("调额")}</td><td>${m[3]}</td><td>${m[3]}　${mockLink("调额")}</td>
-        <td>${i === 3 ? "20" : "0"}</td><td>${m[2]}　${mockLink("调额")}</td><td><span class="balance-action">${m[3]} ${transferLink("payout", i)}</span></td><td>${m[3]}　${mockLink("调额")}</td>
-        <td>0</td><td>0</td><td>${i === 3 ? "122.00" : "0.00"}　${mockLink("资金调整")}</td><td>${i === 3 ? "28.00" : "0.00"}</td>
+        <td>${i === 4 ? "1" : "0"}　${mockLink("编辑")}</td><td>${smsRow(m)?smsFunds.CNY.payout.frozen:0}</td><td>${smsRow(m)?"0.00":m[2]}　${mockLink("调额")}</td><td>${smsRow(m)?smsAssets("payout","available",["CNY"]):m[3]}</td><td>${smsRow(m)?smsAssets("payout","book",["CNY"]):m[3]}　${mockLink("调额")}</td>
+        <td>${smsRow(m)?smsFunds.USDT.payout.frozen:i === 3 ? "20" : "0"}</td><td>${smsRow(m)?"0":m[2]}　${mockLink("调额")}</td><td><span class="balance-action">${m[3]} ${transferLink("payout", i)}</span></td><td>${smsRow(m)?smsFunds.USDT.payout.book:m[3]}　${mockLink("调额")}</td>
+        <td>0</td><td>0</td><td>${smsRow(m)?smsFunds.USDT.fee.available:i === 3 ? "122.00" : "0.00"}　${mockLink("资金调整")}</td><td>${smsRow(m)?smsFunds.USDT.fee.frozen:i === 3 ? "28.00" : "0.00"}</td>
         <td class="op-links">${["IP白名单","绑定代付通道","设置代付费率","对接信息","单独清算","USDT下单测试"].map(mockLink).join("")}</td>
       </tr>`).join("");
       return `<div class="filters">
         ${field("商户号", input("请输入商户号"))}${field("商户名称", input("请输入商户名称"))}
         ${button("查询","primary")}${button("一键清算商户","warning")}
       </div>
-      <div class="summary"><span>代付商户数量：<strong class="green">96</strong></span><span>冻结额度：<strong class="red">0</strong></span>
-        <span>总余额：<strong class="green">1215.6</strong></span><span>剩余预付：<strong class="red">4484.4</strong></span><span>总预付：<strong class="green">5700</strong></span></div>
+      <div class="summary"><span>代付商户数量：<strong class="green">96</strong></span><span>冻结额度：<strong class="red">${smsFunds?.CNY.payout.frozen||0}</strong></span>
+        <span>总余额：<strong class="green">1215.6</strong></span><span>剩余预付：<strong class="red">${(4484.4+Number(smsFunds?.CNY.payout.available||0)).toFixed(2)}</strong></span><span>总预付：<strong class="green">${5700+Number(smsFunds?.CNY.payout.book||0)}</strong></span></div>
       <div class="action-line">${button("一键编辑费率","danger")}</div>
       <div class="table-wrap"><table style="min-width:2650px">
         <colgroup><col style="width:48px"><col style="width:120px"><col style="width:125px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:130px"><col style="width:110px"><col style="width:100px"><col style="width:125px"><col style="width:135px"><col style="width:135px"><col style="width:120px"><col style="width:130px"><col style="width:145px"><col style="width:145px"><col style="width:145px"><col style="width:145px"><col style="width:175px"><col style="width:175px"><col style="width:380px"></colgroup>
@@ -2452,10 +2479,10 @@ function openManualWithdraw(index) {
         const vndTurnover = ["100,000", "0", "250,000", "0", "0", "50,000"][i];
         return `<tr>
         <td class="cell-center"><input type="checkbox" aria-label="选择${m[0]}"></td><td>${m[0]}</td>
-        <td><div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>0</span></span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${i === 3 ? "30.01" : "0"}</span></span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span>${trxVolume}</span></span></div><div class="asset-line vnd"><span class="tag">VND</span><span class="asset-value"><span>${vndTurnover}</span></span></div></div></td>
+        <td><div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>0</span></span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${i === 3 ? "30.01" : "0"}</span></span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span>${trxVolume}</span></span></div><div class="asset-line vnd"><span class="tag">VND</span><span class="asset-value"><span>${vndTurnover??"0"}</span></span></div></div></td>
         <td><div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>${i === 4 ? "11205.00" : i === 2 ? "19.00" : "0.00"}</span>${mockLink("调整")}${mockLink("下发")}</span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${m[2]}</span>${mockLink("调整")}${mockLink("下发")}${transferLink("collect", i)}</span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span>${trxBal}</span></span></div></div></td>
-        <td><div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>${i === 4 ? "30000.00" : i === 2 ? "30.00" : "0.00"}</span>${mockLink("调整")}</span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${m[3]}</span>${mockLink("调整")}</span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span class="asset-empty">—</span></span></div></div></td>
-        <td><div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>${i === 4 ? "18795.00" : i === 2 ? "11.00" : "0.00"}</span>${mockLink("结算")}</span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${i === 3 ? "-70.00" : "0.00"}</span>${mockLink("结算")}</span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span class="asset-empty">—</span></span></div></div></td>
+        <td>${smsRow(m)?smsAssets("collect","book",["CNY","USDT"]):`<div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>${i === 4 ? "30000.00" : i === 2 ? "30.00" : "0.00"}</span>${mockLink("调整")}</span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${m[3]}</span>${mockLink("调整")}</span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span class="asset-empty">—</span></span></div></div>`}</td>
+        <td>${smsRow(m)?smsAssets("collect","available",["CNY","USDT"]):`<div class="asset-stack"><div class="asset-line cny"><span class="tag">CNY</span><span class="asset-value"><span>${i === 4 ? "18795.00" : i === 2 ? "11.00" : "0.00"}</span>${mockLink("结算")}</span></div><div class="asset-line"><span class="tag">USDT</span><span class="asset-value"><span>${i === 3 ? "-70.00" : "0.00"}</span>${mockLink("结算")}</span></div><div class="asset-line trx"><span class="tag">TRX</span><span class="asset-value"><span class="asset-empty">—</span></span></div></div>`}</td>
         <td>${switchControl(true)}</td>
         <td class="op-links">${button("代收产品","primary small")}${button("测试下单","success small")}${button("对接","warning small")}</td>
       </tr>`;
@@ -2466,7 +2493,7 @@ function openManualWithdraw(index) {
         ${button("查询","primary")}${button("重置")}${button("导出","primary")}
       </div>
       <div class="summary"><span>商户数量：<strong class="red">10</strong></span><span>总余额：<strong class="red">11234.00元</strong></span>
-        <span>剩余预付：<strong class="red">27845.00元</strong></span><span>总代收交易笔数：<strong class="red">0</strong></span></div>
+        <span>剩余预付：<strong class="red">${(27845+Number(smsFunds?.CNY.collect.available||0)).toFixed(2)}元</strong></span><span>总代收交易笔数：<strong class="red">0</strong></span></div>
       <div class="button-row action-line">${button("全部开启","warning")}${button("全部关闭","danger")}${button("一键结算人民币余额","warning")}${button("一键结算USDT余额","warning")}</div>
       <div class="table-wrap collect-table-wrap"><table class="collect-table">
         <colgroup><col style="width:42px"><col style="width:9%"><col style="width:11%"><col style="width:21%"><col style="width:15%"><col style="width:15%"><col style="width:64px"><col style="width:74px"></colgroup>
@@ -2494,6 +2521,16 @@ function openManualWithdraw(index) {
         { source: "Wise 汇率", base: 26148.5 }
       ]
     };
+    // Each quote is the number of currency units per USDT.
+    for (const row of cryptoRateRows) {
+      try {
+        const saved=JSON.parse(localStorage.getItem('bluepay.crypto.'+row.cur.toLowerCase()+'.v1'));
+        if(saved?.cur===row.cur&&cryptoRateQuotes[row.cur].some(q=>q.source===saved.source)
+          && [saved.base,saved.floating,saved.effective].every(x=>/^[\d,]+\.\d{2,4}$/.test(x))){
+          Object.assign(row,{source:saved.source,base:saved.base,floating:saved.floating,effective:saved.effective,quoteStatus:saved.quoteStatus==='已获取'?'已获取':'获取失败'});
+        }
+      } catch {}
+    }
     const cryptoOrders = [
       {idx:1,plat:"LS20260727001",channel:"CH202607270001",merch:"M202607270001",name:"M00000306",merchantName:"远航演示商户",merchantNo:"M00000306",cur:"TRX",amt:"1,500.000000",fee:"15.000000",rate:"—",floatRate:"—",floatAmount:"—",protocol:"TRON",ipWhite:"是",pool:"普通池",real:"1,500.000000",addr:"TXk9rFDEMORechargeAddress000001f3Qz",payAddr:"TNp2mKDEMORechargeAddress000002k8Wd",hash:"a8f211111111111111111111111111111111111111111111111111111111d71c",status:"支付成功",cls:"success",notify:"通知成功",payTime:"2026/07/27 10:23:15",callbackTime:"2026/07/27 10:23:19",remark:"",ip:"203.0.113.21",time:"2026/07/27 10:20:03"},
       {idx:2,plat:"LS20260727002",channel:"CH202607270002",merch:"M202607270002",name:"M00000306",merchantName:"远航演示商户",merchantNo:"M00000306",cur:"TRX",amt:"200.500000",fee:"2.005000",rate:"—",floatRate:"—",floatAmount:"—",protocol:"TRON",ipWhite:"是",pool:"普通池",real:"—",addr:"TNp2mKDEMORechargeAddress000002k8Wd",payAddr:"—",hash:"—",status:"待支付",cls:"warning",notify:"未通知",payTime:"—",callbackTime:"—",remark:"",ip:"203.0.113.87",time:"2026/07/27 11:05:42"},
@@ -2600,6 +2637,9 @@ function openManualWithdraw(index) {
       row.floating = formatCryptoRate(currency, floating);
       row.effective = formatCryptoRate(currency, quote.base + floating);
       row.quoteStatus = "已获取";
+      if(currency!=="USDT"){
+        try{localStorage.setItem('bluepay.crypto.'+currency.toLowerCase()+'.v1',JSON.stringify(row))}catch{showToast("无法保存汇率，请检查浏览器存储");return}
+      }
       closeCryptoRateModal();
       renderPage();
       showToast(`${currency} 汇率配置已保存`);
@@ -2618,7 +2658,7 @@ function openManualWithdraw(index) {
         <div class="section-title" style="margin-top:18px">指定币种汇率配置（从平台支持清单新增）</div>
         <div class="table-wrap"><table class="crypto-rate-table" style="min-width:920px"><thead><tr><th>币种</th><th>汇率来源</th><th>基准汇率</th><th>浮动汇率</th><th>有效汇率</th><th>汇率状态</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
         <div class="button-row action-line" style="margin-top:12px">${addControl}</div>
-        <p style="margin:12px 0 0;color:var(--muted);font-size:12px">各币种可通过“编辑”独立设置浮动汇率，保存后仅重算该币种的有效汇率；有效汇率 = 基准汇率 + 浮动汇率。报价获取失败时禁止新下单，汇率状态只读。VND 下单时锁定有效汇率，按既有 USDT 规则向上取整至 8 位。</p></div>`;
+        <p style="margin:12px 0 0;color:var(--muted);font-size:12px">每 1 USDT 对应表内各币种的有效汇率。各币种可通过“编辑”独立设置浮动汇率，保存后仅重算该币种的有效汇率；有效汇率 = 基准汇率 + 浮动汇率。报价获取失败时禁止新下单，汇率状态只读。VND 下单时锁定有效汇率，按既有 USDT 规则向上取整至 8 位。</p></div>`;
     }
     // CRYPTO_ORDER_EXPORT_START
     function cryptoOrderRecord(order) {
@@ -3088,6 +3128,10 @@ function openManualWithdraw(index) {
 
     document.addEventListener("click", (event) => {
       const target = event.target.closest("button");
+      if(target?.dataset.smsOwner){
+        parent.smsBindingOwner=target.dataset.smsOwner;parent.openSmsBinding=true;
+        parent.location.hash='admin-sms-recharge';return;
+      }
       if (!target) return;
       if(target.dataset.shieldNotify){
         return shieldDemo.prompt({title:"补发通知商户",target:target.dataset.shieldNotify,done:()=>{showToast("已模拟补发通知，订单状态不变")}});
@@ -3277,7 +3321,7 @@ function openManualWithdraw(index) {
         return;
       }
       if (target.dataset.modalSubmit !== undefined) {
-        saveWithdrawConfirmConfig(document.getElementById("merchantModalRoot"));
+        if(saveWithdrawConfirmConfig(document.getElementById("merchantModalRoot"))===false)return;
         saveTransferConfig(document.getElementById("merchantModalRoot"));
         closeMerchantModal();
         showToast("商户与资金划转配置已保存");
@@ -3404,5 +3448,10 @@ function openManualWithdraw(index) {
     syncWithdrawAutoRefresh();
     renderPage();
   </script>
+
+
+
+
+
 </body>
 </html>
